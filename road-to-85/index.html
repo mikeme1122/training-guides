@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Road to 85">
+<meta name="theme-color" content="#f1f2f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121419" media="(prefers-color-scheme: dark)">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Road to 85</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: phone-first training guide. Header scrolls with the page, week switcher, day strip, exercise list with fold-out how-to, fixed bottom tab bar on phones; left tab column and two-column content on desktop. */
+:root{
+  --bg:#f1f2f5; --surface:#ffffff; --fg:#171a21; --muted:#5d6471; --line:#d9dce3; --field:#f6f7fa;
+  --accent:#2a4fd6; --accent-fg:#ffffff; --accent-soft:#e3e9fb;
+  --good:#1f7a4d; --good-soft:#dff3e8; --warn:#9a5b00; --warn-soft:#fbeccf; --bad:#b3261e; --bad-soft:#f9dedc; --plate-veg:#cfe7c4; --plate-pro:#f2cdbd; --plate-carb:#f0e0ae;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121419; --surface:#1b1e25; --fg:#e9ebf1; --muted:#9aa2b1; --line:#2d323c; --field:#23272f;
+    --accent:#8aa4ff; --accent-fg:#0d1330; --accent-soft:#222c4d;
+    --good:#5fcf8f; --good-soft:#15301f; --warn:#f0b35a; --warn-soft:#3a2a0e; --bad:#ff8a80; --bad-soft:#3d1a18; --plate-veg:#2b4a2d; --plate-pro:#55302a; --plate-carb:#4d4220;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121419; --surface:#1b1e25; --fg:#e9ebf1; --muted:#9aa2b1; --line:#2d323c; --field:#23272f;
+  --accent:#8aa4ff; --accent-fg:#0d1330; --accent-soft:#222c4d;
+  --good:#5fcf8f; --good-soft:#15301f; --warn:#f0b35a; --warn-soft:#3a2a0e; --bad:#ff8a80; --bad-soft:#3d1a18; --plate-veg:#2b4a2d; --plate-pro:#55302a; --plate-carb:#4d4220;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;margin:0 auto;padding-inline:16px;padding-block:0 calc(84px + env(safe-area-inset-bottom,0px));max-width:720px}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:.01em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:30px}
+h2{font-size:24px}
+h3{font-size:19px}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{padding-block:12px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+header.top .sub{font-size:13px;color:var(--muted)}
+.goal{font-family:var(--display);font-size:15px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+
+main{padding-block:14px}
+section.tab{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;min-width:0}
+.eyebrow{font-family:var(--display);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+
+/* road to 85 */
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.road div{background:var(--field);border-radius:10px;padding:8px;min-width:0;display:grid;gap:2px}
+.road div.now{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.road b{font-family:var(--display);font-size:20px;font-weight:600;line-height:1}
+.road span{font-size:12px;color:var(--muted)}
+
+/* week switcher */
+.wk-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px}
+.wk-nav button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:20px;line-height:1}
+.wk-nav button:disabled{opacity:.35;cursor:default}
+.wk-title{text-align:center;display:grid;gap:2px}
+.wk-title h2{font-size:26px}
+.wk-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.wk-grid button{border:0;background:var(--field);border-radius:6px;padding:6px 0;font-family:var(--display);font-size:15px;font-weight:600;color:var(--muted);min-width:0}
+.wk-grid button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.brief{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
+.brief dt{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.02em;color:var(--muted)}
+.brief dd{margin:0;min-width:0}
+
+/* day strip */
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.days button{border:1px solid transparent;background:var(--field);border-radius:8px;padding:6px 2px;font-size:11px;line-height:1.2;min-width:0;display:grid;gap:2px;justify-items:center;color:var(--muted)}
+.days button b{font-family:var(--display);font-size:14px;font-weight:600;color:var(--fg)}
+.days button.today{border-color:var(--accent)}
+.days button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.days button[aria-pressed="true"] b{color:var(--accent-fg)}
+.days button:disabled{cursor:default;opacity:.6;background:transparent}
+
+/* exercises */
+.ex{display:grid;gap:6px;padding-block:12px;border-top:1px solid var(--line)}
+.ex:first-child{border-top:0;padding-top:2px}
+.ex-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ex-rx{font-family:var(--display);font-size:17px;font-weight:600;color:var(--accent);white-space:nowrap}
+.ex-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--field);border:1px solid var(--line)}
+.tag.load{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.ex-note{font-size:13px;color:var(--muted)}
+details.how{border-radius:8px;background:var(--field)}
+details.how summary{cursor:pointer;padding:7px 10px;font-size:13px;font-weight:500;color:var(--accent);list-style:none}
+details.how summary::-webkit-details-marker{display:none}
+details.how summary::before{content:"+ ";font-weight:600}
+details.how[open] summary::before{content:"− "}
+details.how .body{padding:0 10px 10px;display:grid;gap:8px;font-size:13px}
+details.how ol{margin:0;padding-left:18px;display:grid;gap:4px}
+.avoid{color:var(--bad)}
+.video{display:inline-flex;align-items:center;gap:6px;font-weight:500;text-decoration:none;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);width:max-content;max-width:100%}
+.video svg{width:16px;height:16px;fill:currentColor}
+
+.plate-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.plate{width:128px;height:128px;flex:none}
+.plate .rim{fill:var(--surface);stroke:var(--line);stroke-width:2}
+.plate path{stroke:var(--surface);stroke-width:1.5}
+.plate .veg{fill:var(--plate-veg)} .plate .pro{fill:var(--plate-pro)} .plate .carb{fill:var(--plate-carb)}
+.plate text{fill:var(--fg);font-family:var(--body);font-size:8.5px;text-anchor:middle}
+.plate-row > div{flex:1 1 220px;min-width:0;display:grid;gap:6px}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px;border-top:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-weight:600;letter-spacing:.03em;font-size:15px}
+tr:first-child th,tr:first-child td{border-top:0}
+.scroll{overflow-x:auto;min-width:0}
+ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.kv b{font-family:var(--display);font-weight:600;font-size:16px}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--field);border:1px solid var(--line)}
+.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.note{padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13px}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+nav.tabs button{background:none;border:0;border-radius:10px;padding:8px 4px;display:grid;gap:2px;justify-items:center;color:var(--muted);font-size:12px}
+nav.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accent-soft)}
+.col-a,.col-b{display:contents}
+.read{order:1}
+/* Desktop: header on top, tab list as a left column, Program in two columns, other tabs in two flowing columns. */
+@media (min-width:960px){
+  body{max-width:1180px;padding-block:0 32px;display:grid;grid-template-columns:184px minmax(0,1fr);grid-template-areas:"head head" "nav main";column-gap:24px}
+  header.top{grid-area:head;padding-block:18px 14px}
+  h1{font-size:34px}
+  main{grid-area:main;padding-block:20px}
+  nav.tabs{grid-area:nav;position:sticky;top:calc(20px + env(safe-area-inset-top,0px));align-self:start;margin-top:20px;left:auto;right:auto;bottom:auto;z-index:auto;background:none;border-top:0;padding:0;grid-template-columns:1fr;gap:4px}
+  nav.tabs button{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:15px;text-align:left}
+  section.prog{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}
+  .col-a,.col-b{display:grid;gap:14px;align-content:start;min-width:0}
+  section.tab:not(.prog){display:block;columns:2;column-gap:14px}
+  section.tab:not(.prog) > .card{break-inside:avoid;margin-bottom:14px}
+}
+@media (max-width:380px){.wk-grid{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Road to 85</h1>
+    <p class="sub" id="hdrSub">Block 1 · Week 1</p>
+  </div>
+  <span class="goal num">73 → 85 kg</span>
+</header>
+
+<main>
+
+<!-- ============ PROGRAM ============ -->
+<section class="tab prog" id="tab-program">
+<div class="col-a">
+  <div class="card">
+    <div class="row between"><span class="eyebrow">Road to 85</span><span class="small muted">≈ 12 months</span></div>
+    <div class="road">
+      <div class="now"><b class="num">73→78</b><span>Block 1 · Dec–Mar</span><span>Muscle memory. Fast.</span></div>
+      <div><b class="num">78→81</b><span>Block 2 · Mar–Jul</span><span>New muscle. ~1 kg / month.</span></div>
+      <div><b class="num">81→85</b><span>Block 3 · Sep–Dec</span><span>Slow gain. Summer = hold.</span></div>
+    </div>
+    <p class="small muted">This page is Block 1. After week 12, ask Claude for Block 2; same link.</p>
+  </div>
+
+  <div class="card">
+    <div class="wk-nav">
+      <button type="button" id="wkPrev" aria-label="Previous week">‹</button>
+      <div class="wk-title"><span class="eyebrow" id="wkPhase">Restart</span><h2 id="wkTitle">Week 1</h2></div>
+      <button type="button" id="wkNext" aria-label="Next week">›</button>
+    </div>
+    <div class="wk-grid" id="wkGrid" role="group" aria-label="Weeks"></div>
+    <dl class="brief" id="wkBrief"></dl>
+  </div>
+
+  <div class="card read">
+    <span class="eyebrow">How to read a line</span>
+    <p class="small"><b>3 × 8–10 · RIR 2</b> = 3 work sets of 8 to 10 reps; stop each set with 2 reps still in the tank. Warm-up sets do not count. When every work set reaches the top number (10), add the small step next week: +2.5 kg on barbell and machines, +1–2 kg per dumbbell.</p>
+  </div>
+</div>
+<div class="col-b">
+  <div class="card">
+    <span class="eyebrow">Pick the day</span>
+    <div class="days" id="dayStrip"></div>
+    <div class="row between">
+      <h2 id="dayName">Session</h2>
+      <span class="small muted" id="dayLen"></span>
+    </div>
+    <p class="small muted" id="dayFocus"></p>
+    <div id="exercises"></div>
+  </div>
+
+</div>
+</section>
+
+<!-- ============ FOOD ============ -->
+<section class="tab" id="tab-food" hidden>
+  <div class="card">
+    <span class="eyebrow">Daily targets by stage</span>
+    <div class="scroll">
+      <table>
+        <tr><th>Body weight</th><th>kcal</th><th>Protein</th><th>Meals</th></tr>
+        <tr><td class="num">73 → 78</td><td class="num">~2,900</td><td class="num">150 g</td><td>4 + 1 snack</td></tr>
+        <tr><td class="num">78 → 81</td><td class="num">~3,100</td><td class="num">160 g</td><td>4 + 2 snacks</td></tr>
+        <tr><td class="num">81 → 85</td><td class="num">~3,300</td><td class="num">170 g</td><td>5 + 1 snack</td></tr>
+      </table>
+    </div>
+    <p class="small muted">Heavier body burns more, so food goes up as you grow. Fat stays ~80–100 g; the rest is carbs.</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Speed check · weekly</span>
+    <ul class="small">
+      <li>Weigh 3–4 mornings a week, after the toilet, before food. Compare this week's average with last week's.</li>
+      <li><b>73 → 78:</b> +0.3 to 0.6 kg a week is fine. Muscle memory and creatine water make this part fast.</li>
+      <li><b>Above 78:</b> aim for +0.25 kg a week (about 1 kg a month). Faster than 0.5 kg a week up here is mostly fat.</li>
+      <li>Two slow weeks in a row: add 1 cupped hand of carbs a day. Too fast: remove one.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Hand portions · no scale</span>
+    <div class="scroll">
+      <table>
+        <tr><th>Per meal</th><th>Amount</th><th>Examples</th></tr>
+        <tr><td>Protein</td><td class="num">2 palms</td><td>chicken, beef, fish, eggs, skyr, cottage cheese</td></tr>
+        <tr><td>Carbs</td><td class="num">2 cupped hands</td><td>rice, potatoes, pasta, oats, bread, lentils</td></tr>
+        <tr><td>Fat</td><td class="num">1–2 thumbs</td><td>olive oil, nuts, peanut butter, cheese, avocado</td></tr>
+        <tr><td>Vegetables</td><td class="num">1–2 fists</td><td>any; frozen is fine</td></tr>
+      </table>
+    </div>
+    <p class="small muted">Palm = size and thickness of your palm, no fingers. Cupped hand = one hand cupped. Thumb = whole thumb. Fist = closed fist.</p>
+    <div class="plate-row">
+      <svg class="plate" viewBox="0 0 120 120" role="img" aria-label="Plate: a third protein, a third carbs, a third vegetables"><circle class="rim" cx="60" cy="60" r="58"/><path class="pro" d="M60 60 L60 10 A50 50 0 0 1 103.3 85 Z"/><path class="carb" d="M60 60 L103.3 85 A50 50 0 0 1 16.7 85 Z"/><path class="veg" d="M60 60 L16.7 85 A50 50 0 0 1 60 10 Z"/><text x="83" y="46">Protein</text><text x="60" y="92">Carbs</text><text x="37" y="46">Vegetables</text></svg>
+      <div>
+      <p class="small"><b>Plate check</b> · on a normal dinner plate (26–27 cm): a third protein, a third carbs, a third vegetables, plus 1–2 thumbs of fat. Stages 2 and 3: the carb part grows.</p>
+      <ul class="small">
+        <li>1 palm ≈ 100–120 g cooked meat or fish, or 200 g skyr</li>
+        <li>1 cupped hand ≈ ½ cup cooked rice or pasta (about 90 g), 1 medium potato, or 1 piece of fruit</li>
+        <li>1 thumb ≈ 1 tablespoon oil or peanut butter, or 15 g nuts</li>
+        <li>1 fist ≈ 1 cup of vegetables</li>
+      </ul>
+      </div>
+    </div>
+    <div class="links">
+      <a class="video" href="https://www.precisionnutrition.com/calorie-control-guide" target="_blank" rel="noopener">Portion guide with pictures ↗</a>
+      <a class="video" href="https://www.hprc-online.org/nutrition/performance-nutrition/your-handy-guide-portion-sizes" target="_blank" rel="noopener">Size comparisons ↗</a>
+      <a class="video" href="https://www.google.com/search?tbm=isch&amp;q=hand+portion+method+meal+plate+examples" target="_blank" rel="noopener">Meal photos ↗</a>
+      <a class="video" href="https://www.youtube.com/results?search_query=precision+nutrition+hand+portion+method" target="_blank" rel="noopener">Video: how it works ↗</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Sample training day · stage 1</span>
+    <ul class="small">
+      <li><b>Breakfast</b> · oats, 2 cupped hands dry, cooked in milk · 3 eggs · 1 banana · a handful of nuts.</li>
+      <li><b>Lunch</b> · 2 palms chicken or beef · 2 cupped hands rice or potatoes · 1–2 fists vegetables · 1 thumb olive oil.</li>
+      <li><b>After training</b> · 1 scoop whey in milk + 1 banana. No whey: 2 glasses of milk + fruit.</li>
+      <li><b>Dinner</b> · 2 palms fish, meat or mince · 2 cupped hands pasta or potatoes · vegetables · 1 thumb oil or cheese.</li>
+      <li><b>Evening</b> · 1 cup skyr or cottage cheese with berries, or 2 slices dark bread with cheese.</li>
+    </ul>
+    <p class="small muted">Stage 2: add a second snack (skyr + oats, or a shake with a banana and peanut butter). Stage 3: a 5th real meal. Low appetite: drink part of it; milk, kefir and juice with meals.</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Five rules</span>
+    <ul class="small">
+      <li>Protein at every meal, 2 palms. This is the rule that builds the muscle.</li>
+      <li>The biggest carb meals are the ones before and after training.</li>
+      <li>Never skip breakfast. Bad morning: milk + oats + banana + peanut butter in a blender.</li>
+      <li>Water 2.5–3 L a day, more with creatine and sauna.</li>
+      <li>Junk food is not the plan. 85 kg of mostly muscle needs real food; extra calories from sweets come back as fat at the belly first.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Shopping list</span>
+    <div class="pill-row">
+      <span class="pill">eggs</span><span class="pill">oats</span><span class="pill">rice</span><span class="pill">potatoes</span><span class="pill">pasta</span><span class="pill">dark bread</span><span class="pill">lentils / beans</span>
+      <span class="pill">chicken</span><span class="pill">beef mince</span><span class="pill">salmon / mackerel</span><span class="pill">tuna</span>
+      <span class="pill">milk</span><span class="pill">skyr / kefir</span><span class="pill">cottage cheese</span><span class="pill">cheese</span>
+      <span class="pill">olive oil</span><span class="pill">nuts</span><span class="pill">peanut butter</span><span class="pill">avocado</span>
+      <span class="pill">bananas</span><span class="pill">apples</span><span class="pill">frozen berries</span><span class="pill">frozen vegetables</span><span class="pill">carrots</span><span class="pill">tomatoes</span><span class="pill">cucumber</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SUPPLEMENTS ============ -->
+<section class="tab" id="tab-supplements" hidden>
+  <div class="card">
+    <span class="eyebrow">Core · take these</span>
+    <div class="ex">
+      <div class="ex-head"><h3>Creatine monohydrate</h3><span class="ex-rx">3–5 g / day</span></div>
+      <p class="small">Every day, with any meal, training or not. No loading phase. The best-studied supplement for muscle size and strength. Safe for healthy kidneys. Expect +1–2 kg in 2–3 weeks; that is water inside the muscle, not fat.</p>
+    </div>
+    <div class="ex">
+      <div class="ex-head"><h3>Whey protein</h3><span class="ex-rx">1 scoop</span></div>
+      <p class="small">After training, or at a meal with no protein. Maximum 2 scoops a day. Food first; whey only fills the gap to the protein target.</p>
+    </div>
+    <div class="ex">
+      <div class="ex-head"><h3>Vitamin D3</h3><span class="ex-rx">1,000–2,000 IU</span></div>
+      <p class="small">Daily from October to April, with a meal that has fat. Supports immune function and muscle. Ask for a 25(OH)D blood test first. Stay under 4,000 IU unless a doctor says more.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Optional · only if needed</span>
+    <ul class="small">
+      <li><b>Omega-3 (fish oil)</b> · 1–2 g EPA+DHA a day, only if you eat fatty fish less than twice a week.</li>
+      <li><b>Magnesium</b> (glycinate or citrate) · 200–300 mg in the evening if sleep or cramps are a problem.</li>
+      <li><b>Caffeine</b> · 1–2 cups of coffee 45 min before training is fine. None after 15:00.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Skip</span>
+    <div class="pill-row">
+      <span class="pill bad">test boosters</span><span class="pill bad">SARMs</span><span class="pill bad">prohormones</span><span class="pill bad">fat burners</span><span class="pill bad">mass gainers</span><span class="pill bad">proprietary blends</span><span class="pill bad">high-dose zinc / vitamin A</span>
+    </div>
+    <p class="small muted">None of them beats food, sleep and creatine. Several of them touch the liver or hormones.</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Buy safely</span>
+    <ul class="small">
+      <li>Look for the <b>Informed Sport</b> or <b>NSF Certified for Sport</b> logo: tested batches, no hidden ingredients.</li>
+      <li>One-ingredient products: creatine monohydrate, whey, D3. Nothing "with added".</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Before you start</span>
+    <p class="small">Two months of repeated illness: one blood panel is worth it. Ask for <b>25(OH)D</b>, <b>ferritin</b>, full blood count, <b>creatinine / eGFR</b>, <b>ALT / AST</b>, TSH. Low ferritin or vitamin D explains a lot of "always sick". Creatinine rises a little on creatine; that is expected, tell the doctor you take it.</p>
+  </div>
+</section>
+
+<!-- ============ RULES ============ -->
+<section class="tab" id="tab-rules" hidden>
+  <div class="card">
+    <span class="eyebrow">About 85</span>
+    <p class="small">At 173 cm, 85 kg is a big but reachable target for you over about a year. Be ready for one thing: 85 kg with sharp lower abs is close to the natural limit at your height. The usual path is to reach 84–85 with soft abs, then cut 6–8 weeks and land around 81–82, sharp. Each gain–cut round keeps a little more muscle.</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Knees</span>
+    <ul class="small">
+      <li>Squat: 3 s down, no bounce, depth where the heels stay down. Legs grow from hard sets of 5–15 reps, not from the number on the bar.</li>
+      <li>The squat weight for every week is in the program. It reaches your old 90 kg in week 11. In Block 2 it passes 90 slowly.</li>
+      <li>Knee pain over 3/10 during a set, or swelling the next day: leg press or box squat that week. Pain two weeks in a row: tell Claude, the program changes.</li>
+      <li>Before the first work set: 5 min bike + 2 light sets.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Progression without a log</span>
+    <ul class="small">
+      <li>Remember one number per lift: last week's weight. A quick phone note is enough.</li>
+      <li>All work sets hit the top of the rep range → add the small step next week.</li>
+      <li>Two weeks below the bottom of the range → drop 10 % and build again.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Sick again</span>
+    <ul class="small">
+      <li><b>Neck check.</b> Symptoms above the neck only (runny nose, sore throat): light session, 2 sets, no heavy sets. Fever, cough, chest, body aches: rest, no guilt.</li>
+      <li>Back after illness: 2–3 sessions with 2 sets each, then normal.</li>
+      <li>Out more than a week: repeat the week you were in. Do not skip ahead.</li>
+      <li>Wash hands after the kindergarten pick-up. Sleep, vitamin D, protein and enough calories are your immune "supplements".</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Sauna</span>
+    <ul class="small">
+      <li><b>Best time: after training</b>, 15–20 min at 80–90 °C, 1–2 rounds. Heat after a session supports blood flow and recovery.</li>
+      <li>Second-best: a rest-day evening, 1–2 h before bed. Body temperature drops after and sleep gets deeper.</li>
+      <li>Not before a gym session: it lowers strength for the next hours and you start dehydrated.</li>
+      <li>After every sauna: 0.5–1 L water with a pinch of salt, then a normal meal.</li>
+      <li>Skip it with a fever or on the first 2 days of a cold. 2–4 times a week is plenty.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Sleep and cardio</span>
+    <ul class="small">
+      <li>7–9 h. A night under 6 h → the next session is 2 sets per exercise.</li>
+      <li>2 easy runs or rides a week, 20–30 min, you can talk the whole time. Outdoor in summer. More hard cardio than that slows the gain.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Abs</span>
+    <p class="small">Lower abs and obliques are trained in every gym session (leg raises, reverse crunch, Pallof press, woodchop, side plank). They get <b>sharp</b> from lower body fat, not from more reps. That is the cut at the end of the road, not now.</p>
+  </div>
+</section>
+
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <button type="button" data-tab="program" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Program</button>
+  <button type="button" data-tab="food" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 11h16M5 11a7 7 0 0 1 14 0M3 15h18M6 15l1 4h10l1-4"/></svg>Food</button>
+  <button type="button" data-tab="supplements" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 3h8v4H8zM7 7h10v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM10 12h4"/></svg>Supplements</button>
+  <button type="button" data-tab="rules" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg>Rules</button>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- how-to library ----------
+  // steps: setup -> movement -> finish; avoid: the one mistake; q: video search
+  var HOW = {
+    incl_db_press: { steps: ['Bench at 30°. Sit and kick the dumbbells up from the knees.', 'Shoulder blades pinched back and down, feet flat.', 'Lower in 2 s to the upper chest, elbows about 45° from the body. Press up and a little in.'], avoid: 'Bench too steep (45°+) turns it into a shoulder press.', q: 'Jeff Nippard incline dumbbell press form' },
+    pullup: { steps: ['Hands a little wider than the shoulders, palms away.', 'Start from a dead hang; pull the shoulders down first.', 'Pull the chest to the bar until the chin is over it. Lower in 2 s to a full hang.'], avoid: 'Half reps and kipping with the legs.', q: 'Jeff Nippard how to do pull ups form' },
+    cable_row: { steps: ['Feet on the plate, knees soft, chest tall.', 'Pull the handle to the lower ribs, elbows close to the body.', 'Pause 1 s. On the way back let the shoulder blades move forward for a full stretch.'], avoid: 'Rocking the torso to move the weight.', q: 'seated cable row proper form' },
+    db_lat_raise: { steps: ['Stand tall, small forward lean, dumbbells at the sides.', 'Raise out to the sides with soft elbows; lead with the elbows, not the hands.', 'Stop at shoulder height. Lower in 2–3 s.'], avoid: 'Swinging with the hips and shrugging the traps.', q: 'Jeff Nippard lateral raise form' },
+    cable_fly: { steps: ['Pulleys at chest height. Step forward, one foot in front.', 'Small bend in the elbows; keep it fixed the whole rep.', 'Open until the chest stretches, bring the hands together in front, squeeze 1 s.'], avoid: 'Bending the elbows more and turning it into a press.', q: 'cable chest fly proper form' },
+    ez_curl: { steps: ['Grip the angled part of the bar, shoulder width.', 'Elbows stay at the sides. Curl to the top.', 'Lower in 2 s to straight arms.'], avoid: 'Leaning back and swinging the bar up.', q: 'EZ bar curl proper form' },
+    rope_pushdown: { steps: ['Rope on the high pulley. Elbows pinned to the ribs.', 'Push down and spread the rope ends at the bottom.', 'Let the forearms come back up to just above 90°.'], avoid: 'Elbows drifting forward and the body leaning over the rope.', q: 'triceps rope pushdown proper form' },
+    hang_leg_raise: { steps: ['Hang from the bar, shoulders active (pulled down a little).', 'Curl the pelvis up as you raise the legs. Bent knees are fine.', 'Lower slowly, no swing.'], avoid: 'Swinging the legs up with momentum: only the hip flexors work then.', q: 'hanging leg raise proper form lower abs' },
+    hang_knee_raise: { steps: ['Hang from the bar, shoulders active.', 'Bring the knees to the chest and curl the pelvis up.', 'Lower slowly, no swing.'], avoid: 'Swinging. Stop the swing before the next rep.', q: 'hanging knee raise proper form' },
+    squat: { steps: ['Bar on the upper traps, feet shoulder width, toes out 15–30°.', 'Big breath into the belly, brace, sit down between the hips in 3 s.', 'Knees track over the toes, heels flat. Drive up through the mid-foot.'], avoid: 'Knees caving in on the way up, or bouncing out of the bottom.', q: 'Squat University how to squat' },
+    rdl: { steps: ['Stand with the bar, knees soft.', 'Push the hips back; the bar slides down the thighs, back flat.', 'Stop at mid-shin or when the hamstrings are tight. Stand up by pushing the hips forward.'], avoid: 'Rounding the lower back to reach lower.', q: 'Jeff Nippard romanian deadlift form' },
+    leg_press: { steps: ['Back and hips flat on the pad.', 'Feet hip width, middle of the plate.', 'Lower until the knees are about 90° or the hips start to lift. Press up without locking the knees.'], avoid: 'Going so deep that the lower back rolls off the pad.', q: 'leg press proper form' },
+    seated_curl: { steps: ['Line up the knee joint with the machine pivot.', 'Thigh pad tight on the legs.', 'Curl all the way, return in 2 s to a full stretch.'], avoid: 'Lifting the hips to finish the rep.', q: 'seated leg curl proper form' },
+    lying_curl: { steps: ['Lie face down, knees just past the pad, roller above the heels.', 'Press the hips into the pad.', 'Curl all the way, lower in 2 s.'], avoid: 'Hips lifting off the pad.', q: 'lying leg curl proper form' },
+    stand_calf: { steps: ['Balls of the feet on the edge, heels free.', 'Lower to a full stretch and hold 2 s.', 'Rise as high as you can, hold 1 s.'], avoid: 'Fast bouncing half reps.', q: 'Jeff Nippard calf raise form' },
+    seated_calf: { steps: ['Pad on the lower thighs, balls of the feet on the platform.', 'Lower to a full stretch and hold 2 s.', 'Rise high, hold 1 s.'], avoid: 'Fast bouncing half reps.', q: 'seated calf raise proper form' },
+    pallof: { steps: ['Cable at chest height. Stand side-on, feet hip width.', 'Hold the handle at the chest and press it straight out.', 'Hold 2 s, bring it back. The cable pulls you; do not let the hips turn.'], avoid: 'Standing too close to the stack: no tension, no work.', q: 'pallof press proper form' },
+    flat_db_press: { steps: ['Lie flat, feet on the floor, shoulder blades back and down.', 'Lower in 2 s to the sides of the chest, elbows 45–60°.', 'Press up and a little in.'], avoid: 'Elbows flared to 90°: hard on the shoulders.', q: 'Jeff Nippard dumbbell bench press form' },
+    cs_row: { steps: ['Chest on an incline bench (30–45°) or a chest-supported row machine.', 'Pull to the lower ribs, elbows about 45° out.', 'Squeeze the shoulder blades 1 s, lower to a full stretch.'], avoid: 'Lifting the chest off the pad to cheat the weight up.', q: 'chest supported dumbbell row form' },
+    pulldown_neutral: { steps: ['Neutral handle (palms face each other), thighs locked under the pad.', 'Lean back a little, chest up.', 'Pull the elbows down to the hips, handle to the upper chest. Return to a full stretch.'], avoid: 'Leaning far back and turning it into a row.', q: 'neutral grip lat pulldown form' },
+    db_shoulder_press: { steps: ['Bench almost upright (about 80°), back on the pad.', 'Dumbbells at ear height, forearms vertical.', 'Press up over the head, lower in 2 s.'], avoid: 'Arching the back off the pad.', q: 'seated dumbbell shoulder press proper form' },
+    cable_lat_raise: { steps: ['Low pulley. Stand side-on, handle in the far hand, cable crossing in front of you.', 'Raise out to the side to shoulder height, elbow soft.', 'Lower slowly; the cable keeps tension at the bottom.'], avoid: 'Leaning the torso and shrugging.', q: 'cable lateral raise proper form' },
+    incl_curl: { steps: ['Bench at 45–60°, sit back, arms hang straight down behind the body.', 'Curl without moving the upper arm forward.', 'Lower to a full stretch.'], avoid: 'Elbows coming forward: you lose the stretch, which is the point.', q: 'incline dumbbell curl proper form' },
+    oh_triceps: { steps: ['Rope on a low or middle pulley. Face away, one foot in front.', 'Elbows next to the head, pointing forward.', 'Straighten the arms fully, return to a deep stretch behind the head.'], avoid: 'Elbows flaring wide.', q: 'overhead cable triceps extension form' },
+    rev_crunch: { steps: ['Lie on a bench or the floor, hold the bench behind your head.', 'Knees bent 90°, thighs vertical.', 'Curl the hips up off the bench toward the chest, lower slowly.'], avoid: 'Swinging the legs; the hips must roll up.', q: 'reverse crunch proper form' },
+    hip_thrust: { steps: ['Upper back on the edge of a bench, padded bar on the hips.', 'Feet placed so the shins are vertical at the top.', 'Chin tucked, drive the hips up, squeeze the glutes 1 s.'], avoid: 'Arching the lower back at the top instead of using the glutes.', q: 'Bret Contreras hip thrust form' },
+    bss: { steps: ['Rear foot on a bench, laces down. Front foot a big step ahead.', 'Torso a little forward, dumbbells at the sides.', 'Lower straight down until the rear knee almost touches the floor. Push through the front heel.'], avoid: 'Front foot too close to the bench: knee pain and short range.', q: 'Jeff Nippard bulgarian split squat form' },
+    leg_ext: { steps: ['Knee joint in line with the pivot, pad on the lower shin.', 'Hold the handles, hips down.', 'Straighten to almost locked, squeeze 1 s, lower in 2 s.'], avoid: 'Kicking and slamming the stack. Moderate weight protects the knee.', q: 'leg extension proper form' },
+    woodchop: { steps: ['Cable at shoulder height. Stand side-on, feet wider than the hips.', 'Arms straight. Rotate from the hips and torso, diagonally down across the body.', 'Return under control. Same reps both sides.'], avoid: 'Pulling with the arms only.', q: 'cable woodchop proper form' },
+    side_plank: { steps: ['On the forearm, elbow under the shoulder.', 'Feet stacked or one in front, hips up.', 'Straight line head to feet. Hold and breathe.'], avoid: 'Hips sagging toward the floor.', q: 'side plank proper form' },
+    run: { steps: ['Conversation pace: you can speak full sentences.', 'Relaxed, short steps, land under the body.', 'Indoors: treadmill at 1 % incline, or a bike.'], avoid: 'Running too hard: it eats the leg recovery you need for growth.', q: 'zone 2 easy running explained' },
+    walk: { steps: ['30–45 min brisk walk, outdoors if you can.', 'Then sauna if you have it: 15–20 min, 1–2 rounds.', 'Drink 0.5–1 L water after.'], avoid: 'Turning the easy day into a workout.', q: 'benefits of walking recovery day' },
+    pushup: { steps: ['Hands a little wider than the shoulders, body straight head to heels.', 'Lower the chest to a fist above the floor, elbows about 45°.', 'Push the floor away to straight arms.'], avoid: 'Hips sagging or piking up.', q: 'how to do a perfect push up' },
+    pushup_feet_up: { steps: ['Feet on a bench, hands on the floor a little wider than the shoulders.', 'Body straight, lower the chest to the floor.', 'Push back up to straight arms.'], avoid: 'Hips sagging.', q: 'decline push up proper form' },
+    chinup: { steps: ['Palms toward you, shoulder width.', 'Start from a dead hang, pull the chest to the bar.', 'Lower in 2 s to a full hang.'], avoid: 'Half reps.', q: 'chin up proper form' },
+    bw_squat: { steps: ['Feet shoulder width, toes a little out.', 'Sit down in 3 s, heels flat, chest tall.', 'Stand all the way up.'], avoid: 'Heels lifting off the floor.', q: 'bodyweight squat proper form' },
+    split_squat: { steps: ['One big step stance, both feet on the floor.', 'Lower the back knee straight down toward the floor.', 'Push up through the front foot.'], avoid: 'Front knee caving in.', q: 'split squat proper form' },
+    plank: { steps: ['Forearms down, elbows under the shoulders.', 'Squeeze the glutes, pull the ribs down.', 'Straight line, breathe normally.'], avoid: 'Hips too high or sagging.', q: 'plank proper form' }
+  };
+
+  // ---------- sessions ----------
+  // type: main | iso | abs | bw | cardio
+  function ex(id, name, type, reps, cue) { return { id: id, name: name, type: type, reps: reps, cue: cue }; }
+  var DAYS = {
+    ua: { name: 'Upper A', min: '60–70 min', focus: 'Chest, shoulder width, back. Lateral raises build the width: every rep clean.', ex: [
+      ex('incl_db_press', 'Incline DB press', 'main', '8–10', '30° bench, 2 s down.'),
+      ex('pullup', 'Pull-ups', 'main', '6–10', 'Under 6 reps: lat pulldown. Over 10: add weight.'),
+      ex('cable_row', 'Seated cable row', 'main', '10–12', 'Pause 1 s at the ribs.'),
+      ex('db_lat_raise', 'DB lateral raise', 'iso', '12–15', 'Lead with the elbows.'),
+      ex('cable_fly', 'Cable fly', 'iso', '12–15', 'Stretch, then squeeze 1 s.'),
+      ex('ez_curl', 'EZ-bar curl', 'iso', '10–12', 'No swing.'),
+      ex('rope_pushdown', 'Triceps rope pushdown', 'iso', '10–12', 'Elbows stay at the ribs.'),
+      ex('hang_leg_raise', 'Hanging leg raise', 'abs', '10–12', 'Lower abs. Curl the pelvis.')
+    ] },
+    la: { name: 'Lower A', min: '60 min', focus: 'Squat day. 5 min bike + 2 light squat sets before the first work set.', ex: [
+      ex('squat', 'Back squat', 'squat', '', '3 s down. Weight for this week is fixed.'),
+      ex('rdl', 'Romanian deadlift', 'main', '8–10', 'Hips back, flat back.'),
+      ex('leg_press', 'Leg press', 'main', '10–12', 'No lock-out slam.'),
+      ex('seated_curl', 'Seated leg curl', 'iso', '10–12', '2 s on the way back.'),
+      ex('stand_calf', 'Standing calf raise', 'iso', '10–15', '2 s pause at the bottom.'),
+      ex('pallof', 'Pallof press', 'abs', '10 / side', 'Sides. Hips do not turn.')
+    ] },
+    ub: { name: 'Upper B', min: '60–70 min', focus: 'Back thickness, chest, shoulders, arms.', ex: [
+      ex('flat_db_press', 'Flat DB press', 'main', '8–10', 'Shoulder blades back.'),
+      ex('cs_row', 'Chest-supported row', 'main', '8–10', 'Chest stays on the pad.'),
+      ex('pulldown_neutral', 'Lat pulldown, neutral grip', 'main', '10–12', 'Elbows to the hips.'),
+      ex('db_shoulder_press', 'Seated DB shoulder press', 'main', '8–10', 'Back on the pad.'),
+      ex('cable_lat_raise', 'Cable lateral raise', 'iso', '12–15', 'Slow on the way down.'),
+      ex('incl_curl', 'Incline DB curl', 'iso', '10–12', 'Full stretch.'),
+      ex('oh_triceps', 'Overhead cable triceps extension', 'iso', '10–12', 'Deep stretch behind the head.'),
+      ex('rev_crunch', 'Reverse crunch', 'abs', '12–15', 'Lower abs. Hips roll up.')
+    ] },
+    lb: { name: 'Lower B', min: '55–60 min', focus: 'Hinge and single-leg day. Less load on the knees, same growth.', ex: [
+      ex('hip_thrust', 'Hip thrust', 'main', '8–10', '1 s squeeze at the top.'),
+      ex('bss', 'Bulgarian split squat', 'main', '8–10 / leg', 'Front shin vertical.'),
+      ex('leg_ext', 'Leg extension', 'iso', '12–15', 'Moderate weight, no kick.'),
+      ex('lying_curl', 'Lying leg curl', 'iso', '10–12', 'Hips stay down.'),
+      ex('seated_calf', 'Seated calf raise', 'iso', '12–15', '2 s pause at the bottom.'),
+      ex('woodchop', 'Cable woodchop', 'abs', '10 / side', 'Sides. Rotate from the hips.'),
+      ex('side_plank', 'Side plank', 'abs', '30–45 s / side', 'Sides. Hips high.')
+    ] },
+    run: { name: 'Easy run', min: '20–30 min', focus: 'Conversation pace. Outdoors when the weather allows.', ex: [
+      ex('run', 'Easy run or bike', 'cardio', '20–30 min', 'Heart rate roughly 120–140.')
+    ] },
+    runsauna: { name: 'Easy run + sauna', min: '60 min', focus: 'Easy cardio, then the best sauna slot of the week.', ex: [
+      ex('run', 'Easy run or bike', 'cardio', '20–30 min', 'Heart rate roughly 120–140.'),
+      ex('walk', 'Sauna', 'cardio', '15–20 min × 1–2', '80–90 °C. Water with a pinch of salt after.')
+    ] },
+    r1: { name: 'Restart 1', min: '45 min', focus: 'Run + bodyweight. Every set ends 3 reps before failure.', ex: [
+      ex('run', 'Easy run', 'cardio', '20 min', 'Conversation pace.'),
+      ex('pushup', 'Push-ups', 'bw', '8–12', 'Body straight.'),
+      ex('pullup', 'Pull-ups', 'bw', '4–8', 'Full hang. Under 4: inverted rows.'),
+      ex('bw_squat', 'Bodyweight squat', 'bw', '15', '3 s down.'),
+      ex('plank', 'Plank', 'bw', '30 s', 'Glutes tight.')
+    ] },
+    r2: { name: 'Restart 2', min: '45 min', focus: 'Run + bodyweight, single-leg work.', ex: [
+      ex('run', 'Easy run', 'cardio', '25 min', 'Conversation pace.'),
+      ex('pushup_feet_up', 'Push-ups, feet on a bench', 'bw', '8–12', 'Body straight.'),
+      ex('chinup', 'Chin-ups', 'bw', '4–8', 'Palms to the face.'),
+      ex('split_squat', 'Split squat', 'bw', '10 / leg', 'Slow down.'),
+      ex('side_plank', 'Side plank', 'bw', '30 s / side', 'Hips high.')
+    ] },
+    r3: { name: 'Restart 3', min: '45 min', focus: 'Run with 4 short strides, then bodyweight. Test where you are.', ex: [
+      ex('run', 'Easy run + 4 × 20 s strides', 'cardio', '20 min', 'Strides fast but relaxed.'),
+      ex('pushup', 'Push-ups', 'bw', 'max − 2', 'Stop 2 before failure.'),
+      ex('pullup', 'Pull-ups', 'bw', 'max − 2', 'Stop 2 before failure.'),
+      ex('bw_squat', 'Bodyweight squat', 'bw', '20', '3 s down.'),
+      ex('hang_knee_raise', 'Hanging knee raise', 'bw', '10', 'No swing.')
+    ] },
+    walk: { name: 'Walk + sauna', min: '60 min', focus: 'Active rest.', ex: [
+      ex('walk', 'Brisk walk, then sauna', 'cardio', '30–45 min', 'Sauna 15–20 min if you have it.')
+    ] }
+  };
+
+  // Mon..Sun
+  var PLAN_RESTART = ['r1', null, 'r2', null, 'r3', 'walk', null];
+  var PLAN_GYM = ['ua', 'la', 'run', 'ub', 'lb', 'runsauna', null];
+  var WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  var SHORT = { ua: 'Upper A', la: 'Lower A', ub: 'Upper B', lb: 'Lower B', run: 'Run', runsauna: 'Run', r1: 'Body', r2: 'Body', r3: 'Body', walk: 'Walk' };
+
+  // ---------- 12 weeks ----------
+  var WEEKS = [
+    { phase: 'Restart', plan: PLAN_RESTART, rir: '3', load: 'Bodyweight only', squat: null, main: 3, iso: 0, abs: 0,
+      note: '3 short sessions and a walk. Nothing hard. Goal: joints, tendons, sleep rhythm. Start creatine this week.' },
+    { phase: 'Rebuild', plan: PLAN_GYM, rir: '3', load: '~60 % of your old weights', squat: '60 kg', sq: '3 × 8', main: 3, iso: 2, abs: 3,
+      note: 'First gym week. Learn the order of lifts. Leave every session feeling you could do more. Soreness is normal.' },
+    { phase: 'Rebuild', plan: PLAN_GYM, rir: '2–3', load: '~70 % of your old weights', squat: '65 kg', sq: '3 × 8', main: 3, iso: 2, abs: 3,
+      note: 'Weights still feel light. Good. Do not jump ahead.' },
+    { phase: 'Rebuild', plan: PLAN_GYM, rir: '2', load: '~80 % of your old weights', squat: '70 kg', sq: '3 × 8', main: 3, iso: 2, abs: 3,
+      note: 'Strength comes back fast now. Keep the 3 s down on squats.' },
+    { phase: 'Rebuild', plan: PLAN_GYM, rir: '2', load: '~90 % of your old weights', squat: '75 kg', sq: '3 × 8', main: 3, iso: 2, abs: 3,
+      note: 'Last rebuild week. Most lifts should be close to your old numbers.' },
+    { phase: 'Build', plan: PLAN_GYM, rir: '2', load: 'Your old weights (100 %)', squat: '77.5 kg', sq: '4 × 6–8', main: 4, iso: 3, abs: 3,
+      note: '+1 set on every lift. From now: all sets at the top reps → add the small step next week.' },
+    { phase: 'Build', plan: PLAN_GYM, rir: '1–2', load: 'Add a step where you hit the top reps', squat: '80 kg', sq: '4 × 6–8', main: 4, iso: 3, abs: 3,
+      note: 'Push a little harder: 1–2 reps in reserve.' },
+    { phase: 'Build', plan: PLAN_GYM, rir: '1–2', load: 'Add a step where you hit the top reps', squat: '82.5 kg', sq: '4 × 6–8', main: 4, iso: 3, abs: 3,
+      note: 'Halfway. Check the weekly weight average: should be ~76–77 kg.' },
+    { phase: 'Build', plan: PLAN_GYM, rir: '1–2', isoLast: true, load: 'Add a step where you hit the top reps', squat: '85 kg', sq: '4 × 5–6', main: 4, iso: 3, abs: 3,
+      note: 'Last set of every isolation lift (raises, curls, fly, calves…) goes to 0–1 reps in reserve.' },
+    { phase: 'Build', plan: PLAN_GYM, rir: '1–2', isoLast: true, load: 'Add a step where you hit the top reps', squat: '87.5 kg', sq: '4 × 5–6', main: 4, iso: 3, abs: 3,
+      note: 'Hardest weeks of the block. Sleep 8 h if you can.' },
+    { phase: 'Build', plan: PLAN_GYM, rir: '1–2', isoLast: true, load: 'Add a step where you hit the top reps', squat: '90 kg', sq: '4 × 5–6', main: 4, iso: 3, abs: 3,
+      note: 'Squat back to your old 90 kg. Clean reps only; if it grinds, stay at 87.5.' },
+    { phase: 'Deload', plan: PLAN_GYM, rir: '4', load: '−40 % from last week', squat: '55 kg', sq: '2 × 8', main: 2, iso: 2, abs: 2,
+      note: 'Easy week so the body catches up. Expect ~78 kg. Then ask Claude for Block 2.' }
+  ];
+
+  // ---------- helpers ----------
+  function $(s, el) { return (el || document).querySelector(s); }
+  function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var store = {
+    get: function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* blocked storage: page still works */ } }
+  };
+  var todayIdx = (new Date().getDay() + 6) % 7;
+
+  var saved = store.get('r85.ui') || {};
+  var ui = { week: saved.week >= 1 && saved.week <= 12 ? saved.week : 1, dayIdx: null };
+
+  function videoUrl(q) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q); }
+
+  function prescription(x, w) {
+    if (x.type === 'cardio') return x.reps;
+    if (x.type === 'bw') return '3 × ' + x.reps + ' · RIR ' + w.rir;
+    if (x.type === 'squat') return w.sq + ' · RIR ' + w.rir;
+    var sets = x.type === 'main' ? w.main : x.type === 'iso' ? w.iso : w.abs;
+    var t = sets + ' × ' + x.reps;
+    if (x.type !== 'abs') t += ' · RIR ' + w.rir;
+    return t;
+  }
+
+  function loadTag(x, w) {
+    if (x.type === 'squat') return w.squat;
+    if (x.type === 'main' || x.type === 'iso') {
+      if (/^~\d+ %/.test(w.load)) return w.load.replace(' of your old weights', ' of old');
+      if (/^−40/.test(w.load)) return '−40 %';
+    }
+    return null;
+  }
+
+  // ---------- render ----------
+  function renderWeek() {
+    var w = WEEKS[ui.week - 1];
+    $('#wkPhase').textContent = w.phase;
+    $('#wkTitle').textContent = 'Week ' + ui.week + ' of 12';
+    $('#hdrSub').textContent = 'Block 1 · Week ' + ui.week + ' · ' + w.phase;
+    $('#wkPrev').disabled = ui.week === 1;
+    $('#wkNext').disabled = ui.week === 12;
+
+    var grid = $('#wkGrid'); grid.textContent = '';
+    for (var i = 1; i <= 12; i++) {
+      (function (n) {
+        var b = el('button', null, String(n)); b.type = 'button'; b.id = 'wk-' + n;
+        b.setAttribute('aria-pressed', n === ui.week ? 'true' : 'false');
+        b.setAttribute('aria-label', 'Week ' + n);
+        b.addEventListener('click', function () { setWeek(n); });
+        grid.appendChild(b);
+      })(i);
+    }
+
+    var brief = $('#wkBrief'); brief.textContent = '';
+    function add(k, v) { brief.appendChild(el('dt', null, k)); brief.appendChild(el('dd', null, v)); }
+    add('Effort', 'RIR ' + w.rir + (w.isoLast ? ' · last isolation set RIR 0–1' : ''));
+    add('Weights', w.load);
+    if (w.squat) add('Squat', w.squat + ' · ' + w.sq);
+    if (w.main && w.plan === PLAN_GYM) add('Sets', w.main + ' per main lift · ' + w.iso + ' per isolation');
+    add('Focus', w.note);
+    renderDays();
+  }
+
+  function renderDays() {
+    var w = WEEKS[ui.week - 1];
+    if (ui.dayIdx == null || !w.plan[ui.dayIdx]) {
+      ui.dayIdx = w.plan[todayIdx] ? todayIdx : w.plan.findIndex(function (k) { return !!k; });
+    }
+    var strip = $('#dayStrip'); strip.textContent = '';
+    w.plan.forEach(function (key, i) {
+      var b = el('button'); b.type = 'button'; b.id = 'day-' + i;
+      b.appendChild(el('b', null, WD[i]));
+      b.appendChild(document.createTextNode(key ? SHORT[key] : 'Rest'));
+      if (i === todayIdx) b.classList.add('today');
+      if (!key) b.disabled = true;
+      b.setAttribute('aria-pressed', i === ui.dayIdx ? 'true' : 'false');
+      b.addEventListener('click', function () { ui.dayIdx = i; renderDays(); });
+      strip.appendChild(b);
+    });
+    renderSession();
+  }
+
+  function renderSession() {
+    var w = WEEKS[ui.week - 1];
+    var day = DAYS[w.plan[ui.dayIdx]];
+    $('#dayName').textContent = WD[ui.dayIdx] + ' · ' + day.name;
+    $('#dayLen').textContent = day.min;
+    $('#dayFocus').textContent = day.focus;
+    var box = $('#exercises'); box.textContent = '';
+    day.ex.forEach(function (x, i) {
+      if (x.type === 'abs' && !w.abs) return;
+      var card = el('div', 'ex');
+      var head = el('div', 'ex-head');
+      head.appendChild(el('h3', null, (i + 1) + '. ' + x.name));
+      head.appendChild(el('span', 'ex-rx num', prescription(x, w)));
+      card.appendChild(head);
+      var meta = el('div', 'ex-meta');
+      var lt = loadTag(x, w);
+      if (lt) meta.appendChild(el('span', 'tag load num', lt));
+      if (x.type === 'abs') meta.appendChild(el('span', 'tag', 'abs'));
+      if (w.isoLast && x.type === 'iso') meta.appendChild(el('span', 'tag', 'last set RIR 0–1'));
+      meta.appendChild(el('span', 'ex-note', x.cue));
+      card.appendChild(meta);
+
+      var how = HOW[x.id];
+      if (how) {
+        var d = el('details', 'how');
+        d.appendChild(el('summary', null, 'How to do it'));
+        var body = el('div', 'body');
+        var ol = el('ol');
+        how.steps.forEach(function (s) { ol.appendChild(el('li', null, s)); });
+        body.appendChild(ol);
+        var av = el('p'); av.appendChild(el('b', 'avoid', 'Avoid: ')); av.appendChild(document.createTextNode(how.avoid));
+        body.appendChild(av);
+        var a = el('a', 'video'); a.href = videoUrl(how.q); a.target = '_blank'; a.rel = 'noopener';
+        a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+        a.appendChild(document.createTextNode('Watch form videos'));
+        body.appendChild(a);
+        d.appendChild(body);
+        card.appendChild(d);
+      }
+      box.appendChild(card);
+    });
+  }
+
+  function setWeek(n) {
+    if (n < 1 || n > 12 || n === ui.week) return;
+    ui.week = n; store.set('r85.ui', { week: n });
+    renderWeek();
+  }
+  $('#wkPrev').addEventListener('click', function () { setWeek(ui.week - 1); });
+  $('#wkNext').addEventListener('click', function () { setWeek(ui.week + 1); });
+
+  // ---------- tabs ----------
+  function showTab(name) {
+    if (!$('#tab-' + name)) name = 'program';
+    $$('section.tab').forEach(function (s) { s.hidden = s.id !== 'tab-' + name; });
+    $$('nav.tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'); });
+    try { if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name); } catch (e) { /* history blocked: tabs still work */ }
+    window.scrollTo(0, 0);
+  }
+  $$('nav.tabs button').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.tab); }); });
+
+  renderWeek();
+  showTab((location.hash || '').replace('#', '') || 'program');
+})();
+</script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('../sw.js').catch(function () { /* no offline mode: the page still works online */ }); }</script>
+</body>
+</html>
