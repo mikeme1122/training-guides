@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shop &amp; Prep">
+<meta name="theme-color" content="#f4f2ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
+<title>Shop &amp; Prep</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: phone-first shopping and meal-prep checklist. Four tabs (order, big trip, fresh, cook) with a fixed bottom bar on phones and a left tab column on desktop. */
+:root{
+  --bg:#f4f2ee; --surface:#ffffff; --fg:#1d1a15; --muted:#665f55; --line:#e0dbd2; --field:#f7f5f1;
+  --accent:#a8540a; --accent-fg:#ffffff; --accent-soft:#f6e6d5;
+  --good:#1f7a4d; --good-soft:#dff3e8; --warn:#8f5400; --warn-soft:#fbeccf; --bad:#b3261e; --bad-soft:#f9dedc;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#15130f; --surface:#1f1c17; --fg:#eeeae3; --muted:#a59d90; --line:#36312a; --field:#272319;
+    --accent:#f0a95c; --accent-fg:#2a1704; --accent-soft:#3a2914;
+    --good:#5fcf8f; --good-soft:#15301f; --warn:#f0b35a; --warn-soft:#3a2a0e; --bad:#ff8a80; --bad-soft:#3d1a18;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;margin:0 auto;padding-inline:16px;padding-block:0 calc(84px + env(safe-area-inset-bottom,0px));max-width:720px}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:.01em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:30px} h2{font-size:24px} h3{font-size:19px}
+p{margin:0}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)} .small{font-size:13px}
+header.top{padding-block:12px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+header.top .sub{font-size:13px;color:var(--muted)}
+.home{font-size:13px;text-decoration:none;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+main{padding-block:14px}
+section.tab{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;min-width:0}
+.eyebrow{font-family:var(--display);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+ul,ol{margin:0;padding-left:18px;display:grid;gap:6px}
+.note{padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13px}
+
+/* checklist */
+.list{display:grid}
+.item{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:start;padding-block:10px;border-top:1px solid var(--line);cursor:pointer}
+.item:first-child{border-top:0;padding-top:2px}
+.item input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent)}
+.item .name small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.item .qty{font-family:var(--display);font-weight:600;font-size:16px;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.item.done .name,.item.done .qty{opacity:.45;text-decoration:line-through}
+.count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.untick{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 10px;font-size:13px}
+
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.week div{background:var(--field);border-radius:8px;padding:6px 2px;font-size:11px;line-height:1.2;text-align:center;display:grid;gap:2px;min-width:0}
+.week b{font-family:var(--display);font-size:14px;font-weight:600}
+.week div.cook{background:var(--accent);color:var(--accent-fg)}
+.week div.shop{box-shadow:inset 0 0 0 2px var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px;border-top:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-weight:600;letter-spacing:.03em;font-size:15px}
+tr:first-child th,tr:first-child td{border-top:0}
+.scroll{overflow-x:auto;min-width:0}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.boxes div{background:var(--field);border-radius:10px;padding:10px;display:grid;gap:4px;min-width:0}
+.boxes b{font-family:var(--display);font-size:18px;font-weight:600}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+nav.tabs button{background:none;border:0;border-radius:10px;padding:8px 4px;display:grid;gap:2px;justify-items:center;color:var(--muted);font-size:12px}
+nav.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accent-soft)}
+@media (min-width:960px){
+  body{max-width:1100px;padding-block:0 32px;display:grid;grid-template-columns:184px minmax(0,1fr);grid-template-areas:"head head" "nav main";column-gap:24px}
+  header.top{grid-area:head;padding-block:18px 14px}
+  h1{font-size:34px}
+  main{grid-area:main;padding-block:20px}
+  nav.tabs{grid-area:nav;position:sticky;top:20px;align-self:start;margin-top:20px;left:auto;right:auto;bottom:auto;z-index:auto;background:none;border-top:0;padding:0;grid-template-columns:1fr;gap:4px}
+  nav.tabs button{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:15px;text-align:left}
+  section.tab{display:block;columns:2;column-gap:14px}
+  section.tab > .card{break-inside:avoid;margin-bottom:14px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Shop &amp; Prep</h1>
+    <p class="sub">For 2 · cook twice a week</p>
+  </div>
+  <a class="home" href="../">All guides</a>
+</header>
+
+<main>
+<section class="tab" id="tab-order">
+  <div class="card">
+    <span class="eyebrow">How this works</span>
+    <ul class="small">
+      <li><b>Online order</b>: supplements, about every 1–2 months (this tab).</li>
+      <li><b>Big trip</b> every 2 weeks: pantry, freezer, long-life fridge food.</li>
+      <li><b>Fresh run</b> at the shop near you every Saturday: vegetables, fruit, dairy, meat for Sunday's cook.</li>
+      <li><b>Cook</b> on Sunday and Wednesday. Breakfasts and snacks need no cooking.</li>
+    </ul>
+    <p class="small muted">Amounts are a starting point. After week 1, note what was left over or ran out, and change the amounts.</p>
+  </div>
+  <div class="card" data-list="order"></div>
+  <div class="card">
+    <span class="eyebrow">Not needed</span>
+    <ul class="small">
+      <li><b>Fish oil</b>: the cook plan has fish twice a week.</li>
+      <li><b>Iron</b>: only after a blood test shows it is low.</li>
+      <li>Fat burners, test boosters, detox teas, "proprietary blends".</li>
+    </ul>
+    <p class="note">Buy only products with the Informed Sport or NSF Certified for Sport logo. Search a product before you order: <a href="https://sport.wetestyoutrust.com/" target="_blank" rel="noopener">Informed Sport</a> · <a href="https://www.nsfsport.com/certified-products/" target="_blank" rel="noopener">NSF Certified for Sport</a></p>
+  </div>
+</section>
+
+<section class="tab" id="tab-big" hidden>
+  <div class="card" data-list="big"></div>
+  <div class="card">
+    <span class="eyebrow">Small freezer tips</span>
+    <ul class="small">
+      <li>Flatten meat in zip bags, one cook's amount per bag, and stand the bags up like books.</li>
+      <li>Write the date on each bag. Use frozen meat and fish within 3 months.</li>
+      <li>Thaw in the fridge overnight, never on the counter.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="tab" id="tab-fresh" hidden>
+  <div class="card" data-list="fresh"></div>
+  <div class="card">
+    <span class="eyebrow">Fresh food rules</span>
+    <ul class="small">
+      <li>Raw chicken and mince: 1–2 days in the fridge. Cook them or freeze them on the day you buy.</li>
+      <li>Skyr and cottage cheese keep until the date on the pot; check it at the shop.</li>
+      <li>Bananas go fast: buy some green ones for the second half of the week.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="tab" id="tab-cook" hidden>
+  <div class="card">
+    <span class="eyebrow">Your week</span>
+    <div class="week">
+      <div><b>Mon</b>Boxes</div>
+      <div><b>Tue</b>Boxes</div>
+      <div class="cook"><b>Wed</b>Cook 2</div>
+      <div><b>Thu</b>Boxes</div>
+      <div><b>Fri</b>Boxes</div>
+      <div class="shop"><b>Sat</b>Fresh run</div>
+      <div class="cook"><b>Sun</b>Cook 1</div>
+    </div>
+    <p class="small muted">The cook days are your gym-free days: Sunday (rest) and Wednesday (easy run). She trains Wed, Sat and Sun.</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">What each cook covers</span>
+    <div class="scroll">
+      <table>
+        <tr><th>Cook</th><th>Time</th><th>Meals</th></tr>
+        <tr><td>1 · Sunday</td><td>~2 h</td><td>Sun dinner → Wed lunch</td></tr>
+        <tr><td>2 · Wednesday</td><td>~1.5 h</td><td>Wed dinner → Sat lunch</td></tr>
+      </table>
+    </div>
+    <p class="small">Saturday dinner: your one planned meal out, or a quick omelette. Sunday lunch: eggs, tuna or a box from the freezer.</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Menu · switch every week</span>
+    <div class="scroll">
+      <table>
+        <tr><th></th><th>Week A</th><th>Week B</th></tr>
+        <tr><td>Cook 1</td><td>Sheet-pan chicken thighs and potatoes · beef and bean chili with rice</td><td>Beef bolognese with pasta · oven chicken and potatoes</td></tr>
+        <tr><td>Cook 2</td><td>Oven salmon, rice, broccoli · chicken curry with rice</td><td>Oven cod and potatoes · chicken fajita tray with rice</td></tr>
+      </table>
+    </div>
+    <p class="small muted">Eat the fish first (Wednesday dinner and Thursday lunch). Each cook makes 2 dishes so the week does not get boring.</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Fill the boxes</span>
+    <div class="boxes">
+      <div><b>Your box</b><span class="small">2 palms protein<br>2 cupped hands carbs<br>1 fist vegetables</span></div>
+      <div><b>Her box</b><span class="small">1½ palms protein<br>1 cupped hand carbs<br>2 fists vegetables</span></div>
+    </div>
+    <ul class="small">
+      <li>Use two lid colours so nobody takes the wrong box.</li>
+      <li>Add the fat when you eat: 1 thumb of olive oil, cheese or nuts. Add a fresh salad on the side.</li>
+      <li>Her gym days: 1 extra cupped hand of carbs at the meal after training. Keep 2 small boxes of plain rice or potatoes for this.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Cook 1 step by step · week A</span>
+    <ol class="small">
+      <li>Oven to 200 °C. Start the rice (rice cooker or pot).</li>
+      <li>Tray 1: chicken thighs and potato wedges with oil, paprika and salt. 40 min.</li>
+      <li>Tray 2: peppers, zucchini, onion and broccoli with a little oil. 25 min.</li>
+      <li>Pot: brown onion, garlic and mince for 8 min. Add spices, passata and beans. Simmer 25 min.</li>
+      <li>Cool for 20–30 min, fill the boxes and put them in the fridge within 2 hours.</li>
+    </ol>
+    <p class="small muted">Cook 2 is the same pattern: one oven tray (fish) and one pot or tray (curry or fajitas).</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Every day</span>
+    <ul class="small">
+      <li><b>Breakfast</b>, 5–10 min: eggs, or oats with milk and whey. Overnight oats: make 3 jars at once.</li>
+      <li><b>Snacks</b>, no cooking: skyr with fruit, cottage cheese, a shake, nuts.</li>
+      <li><b>Lunch and dinner</b>: microwave a box until it is steaming hot all through, about 3 min.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Food safety</span>
+    <ul class="small">
+      <li>Cooked food keeps 3–4 days in the fridge. Freeze any box you will eat later than that.</li>
+      <li>Fridge at 4 °C or colder.</li>
+      <li>Do not reheat the same box twice.</li>
+    </ul>
+  </div>
+
+  <div class="card" data-list="kit"></div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <button type="button" data-tab="order" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M8 3h8v4H8zM7 7h10v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM10 12h4"/></svg>Order</button>
+  <button type="button" data-tab="big" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 5h2l2 11h11l2-8H6M9 20h.01M17 20h.01"/></svg>Big trip</button>
+  <button type="button" data-tab="fresh" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 21c-4 0-7-3-7-8 0-3 2-6 5-6 1 0 1.5.5 2 .5s1-.5 2-.5c3 0 5 3 5 6 0 5-3 8-7 8zM12 7c0-2 1-4 3-4"/></svg>Fresh</button>
+  <button type="button" data-tab="cook" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 11h16M5 11a7 7 0 0 1 14 0M3 15h18M6 15l1 4h10l1-4"/></svg>Cook</button>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+  // item: [id, name, note, qty]
+  var LISTS = {
+    order: { title: 'Supplements · order online', groups: [
+      { name: 'Both of you', items: [
+        ['creatine', 'Creatine monohydrate', 'Creapure on the label if you can. You 5 g, her 3–5 g a day. Lasts about 2 months.', '500 g'],
+        ['whey', 'Whey protein', 'Vanilla or unflavoured; both work in oats. About 2–3 scoops a day together, so it lasts about a month. Her: whey isolate if milk upsets her stomach.', '2 kg'],
+        ['d3', 'Vitamin D3, 1,000 IU', 'Drops or capsules. 1–2 a day each, October to April, with a meal.', '1 bottle'],
+        ['shaker', 'Shaker bottle', 'One each.', '2']
+      ] },
+      { name: 'Optional', items: [
+        ['magnesium', 'Magnesium glycinate', 'Her, only for sleep, cramps or period pain. 200–300 mg in the evening.', '1 bottle']
+      ] }
+    ] },
+    big: { title: 'Big trip · every 2 weeks', groups: [
+      { name: 'Pantry · keeps 2+ weeks', items: [
+        ['oats', 'Oats', 'Breakfast for both.', '1.5 kg'],
+        ['rice', 'Rice, basmati or jasmine', '', '1.5 kg'],
+        ['pasta', 'Pasta', 'Week B bolognese.', '1 kg'],
+        ['potatoes', 'Potatoes', 'Cool, dark place: 2–3 weeks.', '5 kg'],
+        ['onions', 'Onions', '', '2 kg'],
+        ['garlic', 'Garlic', '', '3 heads'],
+        ['beans', 'Canned beans or chickpeas', 'Chili and curry.', '6 cans'],
+        ['tomcans', 'Canned tomatoes or passata', 'Chili, bolognese, curry.', '6'],
+        ['tuna', 'Tuna in water', 'Quick lunches.', '8 cans'],
+        ['uht', 'UHT milk', 'Or buy fresh milk on the Saturday run.', '10 L'],
+        ['oil', 'Olive oil', '', '1 L'],
+        ['pb', 'Peanut butter', '', '1 jar'],
+        ['nuts', 'Nuts: almonds, walnuts', '', '500 g'],
+        ['spices', 'Spices', 'Paprika, cumin, chili, curry powder, oregano, stock cubes. Top up what is missing.', '']
+      ] },
+      { name: 'Freezer · about one drawer', items: [
+        ['fish', 'Salmon or cod fillets', 'Two fish cooks.', '2 kg'],
+        ['breast', 'Chicken breast', 'Cook 2 in week 1. Flatten in zip bags.', '2 kg'],
+        ['frozveg', 'Frozen vegetables', 'Broccoli or a mix. Backup when fresh runs out.', '3 × 1 kg'],
+        ['berries', 'Frozen berries', 'For oats and skyr.', '1 kg']
+      ] },
+      { name: 'Fridge · keeps 2+ weeks', items: [
+        ['eggs', 'Eggs', 'About 30 a week together.', '60'],
+        ['cheese', 'Hard cheese', '', '400 g']
+      ] },
+      { name: "For Sunday's cook · if you shop on Saturday", items: [
+        ['thighs', 'Chicken thighs', 'Week A tray. Week B: chicken breast.', '2 kg'],
+        ['mince', 'Beef mince, 5–10 % fat', 'Chili or bolognese.', '1 kg']
+      ] }
+    ] },
+    fresh: { title: 'Fresh run · shop near you', groups: [
+      { name: 'Every Saturday', items: [
+        ['cookveg', 'Cooking vegetables', 'Peppers, zucchini, broccoli, carrots for the oven trays.', '~2 kg'],
+        ['salad', 'Salad leaves', '', '2 bags'],
+        ['cucumber', 'Cucumbers', '', '3'],
+        ['tomatoes', 'Tomatoes', '', '1 kg'],
+        ['bananas', 'Bananas', '', '10'],
+        ['apples', 'Apples', '', '8'],
+        ['skyr', 'Skyr', 'Her daily snack and your evening pot.', '~3 kg'],
+        ['cottage', 'Cottage cheese', 'Her evening snack.', '1 kg'],
+        ['kefir', 'Kefir or fresh milk', 'Skip the milk if you have UHT.', '2 L'],
+        ['bread', 'Dark bread', 'Freeze half the loaf.', '1 loaf']
+      ] },
+      { name: 'Week 2 Saturday · no big trip', items: [
+        ['w2thighs', 'Chicken thighs or breast', "Sunday's cook.", '2 kg'],
+        ['w2mince', 'Beef mince', "Sunday's cook.", '1 kg'],
+        ['w2breast', 'Chicken breast', 'Cook 2. Buy it Wednesday, or freeze it today.', '2 kg']
+      ] },
+      { name: 'Wednesday top-up · only if needed', items: [
+        ['wsalad', 'Salad, tomatoes, cucumber', '', 'as needed'],
+        ['wfruit', 'Bananas, apples', '', 'as needed']
+      ] }
+    ] },
+    kit: { title: 'One-time kit', groups: [
+      { name: '', items: [
+        ['boxes', 'Glass food boxes, two lid colours', '10 large for you, 10 medium for her.', '20'],
+        ['bags', 'Freezer zip bags', '', '1 pack'],
+        ['trays', 'Sheet pans + baking paper', '', '2'],
+        ['pot', 'Big pot, 5 L or more', '', '1'],
+        ['ricecooker', 'Rice cooker', 'Optional; it saves watching the pot.', '1'],
+        ['tape', 'Soft tape measure', 'For her weekly waist check.', '1']
+      ] }
+    ] }
+  };
+
+  function $(s, el) { return (el || document).querySelector(s); }
+  function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var KEY = 'shop.ticks';
+  var ticks = {};
+  try { ticks = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { ticks = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(ticks)); } catch (e) { /* storage blocked: ticks last until reload */ } }
+
+  function renderList(card) {
+    var key = card.dataset.list, data = LISTS[key];
+    card.textContent = '';
+    var head = el('div', 'row between');
+    head.appendChild(el('span', 'eyebrow', data.title));
+    var count = el('span', 'count');
+    head.appendChild(count);
+    card.appendChild(head);
+    var ids = [];
+    data.groups.forEach(function (g) {
+      if (g.name) card.appendChild(el('h3', null, g.name));
+      var list = el('div', 'list');
+      g.items.forEach(function (it) {
+        var id = key + '-' + it[0]; ids.push(id);
+        var lab = el('label', 'item');
+        var box = el('input'); box.type = 'checkbox'; box.id = id; box.checked = !!ticks[id];
+        var name = el('span', 'name', it[1]);
+        if (it[2]) name.appendChild(el('small', null, it[2]));
+        lab.appendChild(box); lab.appendChild(name); lab.appendChild(el('span', 'qty', it[3]));
+        lab.classList.toggle('done', box.checked);
+        box.addEventListener('change', function () {
+          if (box.checked) ticks[id] = 1; else delete ticks[id];
+          lab.classList.toggle('done', box.checked); save(); update();
+        });
+        list.appendChild(lab);
+      });
+      card.appendChild(list);
+    });
+    var reset = el('button', 'untick', 'Untick all'); reset.type = 'button';
+    reset.addEventListener('click', function () { ids.forEach(function (id) { delete ticks[id]; }); save(); renderList(card); });
+    var foot = el('div', 'row'); foot.appendChild(reset); card.appendChild(foot);
+    function update() { var n = ids.filter(function (id) { return ticks[id]; }).length; count.textContent = n + ' / ' + ids.length; }
+    update();
+  }
+  $$('[data-list]').forEach(renderList);
+
+  function showTab(name) {
+    if (!$('#tab-' + name)) name = 'order';
+    $$('section.tab').forEach(function (s) { s.hidden = s.id !== 'tab-' + name; });
+    $$('nav.tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'); });
+    try { if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name); } catch (e) { /* history blocked: tabs still work */ }
+    window.scrollTo(0, 0);
+  }
+  $$('nav.tabs button').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.tab); }); });
+  showTab((location.hash || '').replace('#', '') || 'order');
+
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('../sw.js').catch(function () { /* no offline mode: the page still works online */ }); }
+})();
+</script>
+</body>
+</html>
