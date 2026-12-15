@@ -99,6 +99,7 @@ section.tab{display:grid;gap:14px}
 .ex-rx{font-family:var(--display);font-size:17px;font-weight:600;color:var(--accent);white-space:nowrap}
 .ex-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--field);border:1px solid var(--line)}
+.tag.rest{background:var(--warn-soft);color:var(--warn);border-color:transparent;white-space:nowrap}
 .tag.load{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 .ex-note{font-size:13px;color:var(--muted)}
 details.how{border-radius:8px;background:var(--field)}
@@ -215,6 +216,7 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
   <div class="card read">
     <span class="eyebrow">How to read a line</span>
     <p class="small"><b>24 kg</b> next to an exercise = the weight for this week. Dumbbells: the weight of one dumbbell. My first numbers are estimates: tap a weight to change it to what you really lift, and every week updates.</p>
+    <p class="small"><b>Rest 2 min</b> = the break between two sets of the same exercise. Start the timer when the set ends. Between two exercises: about 2 min to set up the next one, no extra rest.</p>
     <p class="small"><b>3 × 8–10 · RIR 2</b> = 3 work sets of 8 to 10 reps; stop each set with 2 reps still in the tank. Warm-up sets do not count. When every work set reaches the top number (10), add the small step next week: +2.5 kg on barbell and machines, +1–2 kg per dumbbell.</p>
   </div>
 </div>
@@ -658,6 +660,17 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
     return t;
   }
 
+  // Rest between sets: heavy leg lifts longest, isolation and abs shortest.
+  var LONG_REST = ['squat', 'rdl', 'hip_thrust', 'leg_press', 'bss'];
+  function restFor(x) {
+    if (x.type === 'cardio') return null;
+    if (x.type === 'squat' || LONG_REST.indexOf(x.id) !== -1) return x.id === 'bss' ? 'Rest 90 s after both legs' : 'Rest 2–3 min';
+    if (x.type === 'main') return 'Rest 2 min';
+    if (x.type === 'iso') return 'Rest 60–90 s';
+    if (x.type === 'bw') return 'Rest 60–90 s';
+    return 'Rest 45–60 s';
+  }
+
   function dayKind(key) { return !key ? 'rest' : (key === 'run' || key === 'runsauna' || key === 'walk') ? 'easy' : 'train'; }
 
   var SHOP = /github\.io$|^localhost$|^127\./.test(location.hostname) || location.protocol === 'file:'
@@ -778,6 +791,8 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
       card.appendChild(head);
       var meta = el('div', 'ex-meta');
       meta.appendChild(el('span', 'rx num', prescription(x, w)));
+      var rest = restFor(x);
+      if (rest) meta.appendChild(el('span', 'tag rest', rest));
       if (x.type === 'abs') meta.appendChild(el('span', 'tag', 'abs'));
       if (w.isoLast && x.type === 'iso') meta.appendChild(el('span', 'tag', 'last set RIR 0–1'));
       meta.appendChild(el('span', 'ex-note', x.cue));
