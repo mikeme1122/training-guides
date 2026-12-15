@@ -137,6 +137,29 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surfa
 nav.tabs button{background:none;border:0;border-radius:10px;padding:8px 4px;display:grid;gap:2px;justify-items:center;color:var(--muted);font-size:12px}
 nav.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accent-soft)}
+.kg{border:0;background:none;padding:0;text-align:right;color:var(--accent);font-family:var(--display);font-size:24px;font-weight:700;line-height:1;white-space:nowrap}
+.kg small{display:block;font-family:var(--body);font-size:11px;font-weight:500;color:var(--muted);margin-top:2px}
+button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
+.kg.bw{font-size:16px;font-weight:600;color:var(--muted)}
+.rx{font-family:var(--display);font-size:16px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--field)}
+.kg-edit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;padding:8px 10px;border-radius:8px;background:var(--accent-soft)}
+.kg-edit input{width:84px;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.kg-edit button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;font-size:13px}
+.kg-edit button.save{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.days button.easy{border-style:dashed;border-color:var(--line)}
+.days button.rest{background:transparent;border-color:var(--line)}
+.days button[aria-pressed="true"].rest,.days button[aria-pressed="true"].easy{border-color:transparent}
+.day-total{font-family:var(--display);font-size:17px;font-weight:600;color:var(--accent);white-space:nowrap}
+.meal{display:grid;gap:6px;padding-block:12px;border-top:1px solid var(--line)}
+.meal:first-child{border-top:0;padding-top:2px}
+.meal-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.meal-kcal{font-size:13px;color:var(--muted);white-space:nowrap}
+.dish{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.dish b{font-weight:600}
+.meal ul{font-size:14px;gap:2px}
+.meal li small{color:var(--muted)}
+.take{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:baseline;padding:8px 10px;border-radius:8px;background:var(--good-soft);color:var(--good);font-size:13px}
+.take b{font-family:var(--display);font-size:14px;letter-spacing:.06em;text-transform:uppercase}
 .col-a,.col-b{display:contents}
 .read{order:1}
 /* Desktop: header on top, tab list as a left column, Program in two columns, other tabs in two flowing columns. */
@@ -161,7 +184,7 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
     <h1>Road to 85</h1>
     <p class="sub" id="hdrSub">Block 1 · Week 1</p>
   </div>
-  <span class="goal num">73 → 85 kg</span>
+  <span class="goal num">77 → 85 kg</span>
 </header>
 
 <main>
@@ -172,9 +195,9 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
   <div class="card">
     <div class="row between"><span class="eyebrow">Road to 85</span><span class="small muted">≈ 12 months</span></div>
     <div class="road">
-      <div class="now"><b class="num">73→78</b><span>Block 1 · Dec–Mar</span><span>Muscle memory. Fast.</span></div>
-      <div><b class="num">78→81</b><span>Block 2 · Mar–Jul</span><span>New muscle. ~1 kg / month.</span></div>
-      <div><b class="num">81→85</b><span>Block 3 · Sep–Dec</span><span>Slow gain. Summer = hold.</span></div>
+      <div class="now"><b class="num">77→80</b><span>Block 1 · Dec–Mar</span><span>Muscle memory. Fast.</span></div>
+      <div><b class="num">80→83</b><span>Block 2 · Mar–Jul</span><span>New muscle. ~0.75 kg / month.</span></div>
+      <div><b class="num">83→85</b><span>Block 3 · Sep–Dec</span><span>Slow gain. Summer = hold.</span></div>
     </div>
     <p class="small muted">This page is Block 1. After week 12, ask Claude for Block 2; same link.</p>
   </div>
@@ -191,12 +214,14 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
 
   <div class="card read">
     <span class="eyebrow">How to read a line</span>
+    <p class="small"><b>24 kg</b> next to an exercise = the weight for this week. Dumbbells: the weight of one dumbbell. My first numbers are estimates: tap a weight to change it to what you really lift, and every week updates.</p>
     <p class="small"><b>3 × 8–10 · RIR 2</b> = 3 work sets of 8 to 10 reps; stop each set with 2 reps still in the tank. Warm-up sets do not count. When every work set reaches the top number (10), add the small step next week: +2.5 kg on barbell and machines, +1–2 kg per dumbbell.</p>
   </div>
 </div>
 <div class="col-b">
   <div class="card">
     <span class="eyebrow">Pick the day</span>
+    <p class="small muted" id="dayCount"></p>
     <div class="days" id="dayStrip"></div>
     <div class="row between">
       <h2 id="dayName">Session</h2>
@@ -212,97 +237,86 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
 <!-- ============ FOOD ============ -->
 <section class="tab" id="tab-food" hidden>
   <div class="card">
+    <div class="wk-nav">
+      <button type="button" id="fWkPrev" aria-label="Previous week">‹</button>
+      <div class="wk-title"><span class="eyebrow" id="fWkMenu">Menu A</span><h2 id="fWkTitle">Week 1</h2></div>
+      <button type="button" id="fWkNext" aria-label="Next week">›</button>
+    </div>
+    <div class="days" id="foodDays"></div>
+    <div class="row between">
+      <h2 id="foodDayName">Day</h2>
+      <span class="day-total num" id="foodTotal"></span>
+    </div>
+    <p class="small muted" id="foodDayNote"></p>
+    <div id="meals"></div>
+    <p class="small muted">Grams are raw or dry weight: weigh the rice, pasta and oats before cooking, and the meat before cooking. Lunch and dinner boxes come from the cook plan in <a id="shopLink" href="../shop-and-prep/#cook">Shop &amp; Prep</a>.</p>
+  </div>
+
+  <div class="card">
     <span class="eyebrow">Daily targets by stage</span>
     <div class="scroll">
       <table>
-        <tr><th>Body weight</th><th>kcal</th><th>Protein</th><th>Meals</th></tr>
-        <tr><td class="num">73 → 78</td><td class="num">~2,900</td><td class="num">150 g</td><td>4 + 1 snack</td></tr>
-        <tr><td class="num">78 → 81</td><td class="num">~3,100</td><td class="num">160 g</td><td>4 + 2 snacks</td></tr>
-        <tr><td class="num">81 → 85</td><td class="num">~3,300</td><td class="num">170 g</td><td>5 + 1 snack</td></tr>
+        <tr><th>Body weight</th><th>kcal</th><th>Protein</th><th>Change</th></tr>
+        <tr><td class="num">77 → 80</td><td class="num">~3,000</td><td class="num">155 g +</td><td>This page</td></tr>
+        <tr><td class="num">80 → 83</td><td class="num">~3,150</td><td class="num">165 g +</td><td>+ 1 snack</td></tr>
+        <tr><td class="num">83 → 85</td><td class="num">~3,300</td><td class="num">170 g +</td><td>+ 2 snacks</td></tr>
       </table>
     </div>
-    <p class="small muted">Heavier body burns more, so food goes up as you grow. Fat stays ~80–100 g; the rest is carbs.</p>
+    <p class="small muted">The day plan above gives about 3,000 kcal and 200 g protein. More protein than the minimum is fine. A heavier body burns more, so food goes up as you grow.</p>
   </div>
 
   <div class="card">
     <span class="eyebrow">Speed check · weekly</span>
     <ul class="small">
       <li>Weigh 3–4 mornings a week, after the toilet, before food. Compare this week's average with last week's.</li>
-      <li><b>73 → 78:</b> +0.3 to 0.6 kg a week is fine. Muscle memory and creatine water make this part fast.</li>
-      <li><b>Above 78:</b> aim for +0.25 kg a week (about 1 kg a month). Faster than 0.5 kg a week up here is mostly fat.</li>
-      <li>Two slow weeks in a row: add 1 cupped hand of carbs a day. Too fast: remove one.</li>
+      <li><b>77 → 80:</b> +0.25 to 0.5 kg a week is fine. Muscle memory and creatine water make this part fast.</li>
+      <li><b>Above 80:</b> aim for +0.2 kg a week (about 0.75 kg a month). Faster than 0.5 kg a week up here is mostly fat.</li>
+      <li>Two slow weeks in a row: add 50 g dry rice or oats a day (about 180 kcal). Too fast: take 50 g away.</li>
     </ul>
   </div>
 
   <div class="card">
-    <span class="eyebrow">Hand portions · no scale</span>
+    <span class="eyebrow">Swap a food · same grams</span>
     <div class="scroll">
       <table>
-        <tr><th>Per meal</th><th>Amount</th><th>Examples</th></tr>
-        <tr><td>Protein</td><td class="num">2 palms</td><td>chicken, beef, fish, eggs, skyr, cottage cheese</td></tr>
-        <tr><td>Carbs</td><td class="num">2 cupped hands</td><td>rice, potatoes, pasta, oats, bread, lentils</td></tr>
-        <tr><td>Fat</td><td class="num">1–2 thumbs</td><td>olive oil, nuts, peanut butter, cheese, avocado</td></tr>
-        <tr><td>Vegetables</td><td class="num">1–2 fists</td><td>any; frozen is fine</td></tr>
+        <tr><th>In the plan</th><th>Swap for</th></tr>
+        <tr><td>200 g chicken</td><td>180 g beef mince · 180 g salmon · 250 g cod · 4 eggs · 1½ cans tuna</td></tr>
+        <tr><td>90 g rice, dry</td><td>110 g pasta, dry · 400 g potatoes · 100 g oats · 3 slices dark bread</td></tr>
+        <tr><td>10 g olive oil</td><td>15 g nuts · 25 g hard cheese · 15 g peanut butter</td></tr>
+        <tr><td>250 g skyr</td><td>250 g cottage cheese · 1 scoop whey in 300 ml milk</td></tr>
       </table>
     </div>
-    <p class="small muted">Palm = size and thickness of your palm, no fingers. Cupped hand = one hand cupped. Thumb = whole thumb. Fist = closed fist.</p>
-    <div class="plate-row">
-      <svg class="plate" viewBox="0 0 120 120" role="img" aria-label="Plate: a third protein, a third carbs, a third vegetables"><circle class="rim" cx="60" cy="60" r="58"/><path class="pro" d="M60 60 L60 10 A50 50 0 0 1 103.3 85 Z"/><path class="carb" d="M60 60 L103.3 85 A50 50 0 0 1 16.7 85 Z"/><path class="veg" d="M60 60 L16.7 85 A50 50 0 0 1 60 10 Z"/><text x="83" y="46">Protein</text><text x="60" y="92">Carbs</text><text x="37" y="46">Vegetables</text></svg>
-      <div>
-      <p class="small"><b>Plate check</b> · on a normal dinner plate (26–27 cm): a third protein, a third carbs, a third vegetables, plus 1–2 thumbs of fat. Stages 2 and 3: the carb part grows.</p>
-      <ul class="small">
-        <li>1 palm ≈ 100–120 g cooked meat or fish, or 200 g skyr</li>
-        <li>1 cupped hand ≈ ½ cup cooked rice or pasta (about 90 g), 1 medium potato, or 1 piece of fruit</li>
-        <li>1 thumb ≈ 1 tablespoon oil or peanut butter, or 15 g nuts</li>
-        <li>1 fist ≈ 1 cup of vegetables</li>
-      </ul>
-      </div>
-    </div>
-    <div class="links">
-      <a class="video" href="https://www.precisionnutrition.com/calorie-control-guide" target="_blank" rel="noopener">Portion guide with pictures ↗</a>
-      <a class="video" href="https://www.hprc-online.org/nutrition/performance-nutrition/your-handy-guide-portion-sizes" target="_blank" rel="noopener">Size comparisons ↗</a>
-      <a class="video" href="https://www.google.com/search?tbm=isch&amp;q=hand+portion+method+meal+plate+examples" target="_blank" rel="noopener">Meal photos ↗</a>
-      <a class="video" href="https://www.youtube.com/results?search_query=precision+nutrition+hand+portion+method" target="_blank" rel="noopener">Video: how it works ↗</a>
-    </div>
-  </div>
-
-  <div class="card">
-    <span class="eyebrow">Sample training day · stage 1</span>
-    <ul class="small">
-      <li><b>Breakfast</b> · oats, 2 cupped hands dry, cooked in milk · 3 eggs · 1 banana · a handful of nuts.</li>
-      <li><b>Lunch</b> · 2 palms chicken or beef · 2 cupped hands rice or potatoes · 1–2 fists vegetables · 1 thumb olive oil.</li>
-      <li><b>After training</b> · 1 scoop whey in milk + 1 banana. No whey: 2 glasses of milk + fruit.</li>
-      <li><b>Dinner</b> · 2 palms fish, meat or mince · 2 cupped hands pasta or potatoes · vegetables · 1 thumb oil or cheese.</li>
-      <li><b>Evening</b> · 1 cup skyr or cottage cheese with berries, or 2 slices dark bread with cheese.</li>
-    </ul>
-    <p class="small muted">Stage 2: add a second snack (skyr + oats, or a shake with a banana and peanut butter). Stage 3: a 5th real meal. Low appetite: drink part of it; milk, kefir and juice with meals.</p>
+    <p class="small muted">A kitchen scale makes this easy. 1 tablespoon of oil is about 10 g.</p>
   </div>
 
   <div class="card">
     <span class="eyebrow">Five rules</span>
     <ul class="small">
-      <li>Protein at every meal, 2 palms. This is the rule that builds the muscle.</li>
+      <li>Protein at every meal, 40 g or more. This is the rule that builds the muscle.</li>
       <li>The biggest carb meals are the ones before and after training.</li>
-      <li>Never skip breakfast. Bad morning: milk + oats + banana + peanut butter in a blender.</li>
+      <li>Never skip breakfast. Bad morning: 300 ml milk + 60 g oats + 1 banana + 15 g peanut butter in a blender.</li>
       <li>Water 2.5–3 L a day, more with creatine and sauna.</li>
       <li>Junk food is not the plan. 85 kg of mostly muscle needs real food; extra calories from sweets come back as fat at the belly first.</li>
     </ul>
-  </div>
-
-  <div class="card">
-    <span class="eyebrow">Shopping list</span>
-    <div class="pill-row">
-      <span class="pill">eggs</span><span class="pill">oats</span><span class="pill">rice</span><span class="pill">potatoes</span><span class="pill">pasta</span><span class="pill">dark bread</span><span class="pill">lentils / beans</span>
-      <span class="pill">chicken</span><span class="pill">beef mince</span><span class="pill">salmon / mackerel</span><span class="pill">tuna</span>
-      <span class="pill">milk</span><span class="pill">skyr / kefir</span><span class="pill">cottage cheese</span><span class="pill">cheese</span>
-      <span class="pill">olive oil</span><span class="pill">nuts</span><span class="pill">peanut butter</span><span class="pill">avocado</span>
-      <span class="pill">bananas</span><span class="pill">apples</span><span class="pill">frozen berries</span><span class="pill">frozen vegetables</span><span class="pill">carrots</span><span class="pill">tomatoes</span><span class="pill">cucumber</span>
-    </div>
   </div>
 </section>
 
 <!-- ============ SUPPLEMENTS ============ -->
 <section class="tab" id="tab-supplements" hidden>
+  <div class="card">
+    <span class="eyebrow">When to take what · every day</span>
+    <div class="scroll">
+      <table>
+        <tr><th>When</th><th>Take</th></tr>
+        <tr><td>Breakfast</td><td><b>Creatine 5 g</b> in the oats or a glass of water. Every day, also rest days.</td></tr>
+        <tr><td>Breakfast</td><td><b>Whey 1 scoop</b> in the oats: Mon, Wed, Fri, Sun.</td></tr>
+        <tr><td>Lunch</td><td><b>Vitamin D3 1,000–2,000 IU</b>, October to April.</td></tr>
+        <tr><td>After training</td><td><b>Whey 1 scoop</b> in 300 ml milk, within 1 h. Gym days only.</td></tr>
+      </table>
+    </div>
+    <p class="small muted">The Food tab shows these at the right meal of each day. Never more than 2 scoops of whey a day.</p>
+  </div>
+
   <div class="card">
     <span class="eyebrow">Core · take these</span>
     <div class="ex">
@@ -420,6 +434,7 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
   <button type="button" data-tab="rules" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg>Rules</button>
 </nav>
 
+<script src="../meals.js"></script>
 <script>
 (function () {
   'use strict';
@@ -545,7 +560,7 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
   var PLAN_RESTART = ['r1', null, 'r2', null, 'r3', 'walk', null];
   var PLAN_GYM = ['ua', 'la', 'run', 'ub', 'lb', 'runsauna', null];
   var WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  var SHORT = { ua: 'Upper A', la: 'Lower A', ub: 'Upper B', lb: 'Lower B', run: 'Run', runsauna: 'Run', r1: 'Body', r2: 'Body', r3: 'Body', walk: 'Walk' };
+  var SHORT = { ua: 'Upper A', la: 'Lower A', ub: 'Upper B', lb: 'Lower B', run: 'Easy run', runsauna: 'Easy run', r1: 'Body', r2: 'Body', r3: 'Body', walk: 'Walk' };
 
   // ---------- 12 weeks ----------
   var WEEKS = [
@@ -564,7 +579,7 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
     { phase: 'Build', plan: PLAN_GYM, rir: '1–2', load: 'Add a step where you hit the top reps', squat: '80 kg', sq: '4 × 6–8', main: 4, iso: 3, abs: 3,
       note: 'Push a little harder: 1–2 reps in reserve.' },
     { phase: 'Build', plan: PLAN_GYM, rir: '1–2', load: 'Add a step where you hit the top reps', squat: '82.5 kg', sq: '4 × 6–8', main: 4, iso: 3, abs: 3,
-      note: 'Halfway. Check the weekly weight average: should be ~76–77 kg.' },
+      note: 'Halfway. Check the weekly weight average: should be ~78.5–79 kg.' },
     { phase: 'Build', plan: PLAN_GYM, rir: '1–2', isoLast: true, load: 'Add a step where you hit the top reps', squat: '85 kg', sq: '4 × 5–6', main: 4, iso: 3, abs: 3,
       note: 'Last set of every isolation lift (raises, curls, fly, calves…) goes to 0–1 reps in reserve.' },
     { phase: 'Build', plan: PLAN_GYM, rir: '1–2', isoLast: true, load: 'Add a step where you hit the top reps', squat: '87.5 kg', sq: '4 × 5–6', main: 4, iso: 3, abs: 3,
@@ -572,7 +587,7 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
     { phase: 'Build', plan: PLAN_GYM, rir: '1–2', isoLast: true, load: 'Add a step where you hit the top reps', squat: '90 kg', sq: '4 × 5–6', main: 4, iso: 3, abs: 3,
       note: 'Squat back to your old 90 kg. Clean reps only; if it grinds, stay at 87.5.' },
     { phase: 'Deload', plan: PLAN_GYM, rir: '4', load: '−40 % from last week', squat: '55 kg', sq: '2 × 8', main: 2, iso: 2, abs: 2,
-      note: 'Easy week so the body catches up. Expect ~78 kg. Then ask Claude for Block 2.' }
+      note: 'Easy week so the body catches up. Expect ~80 kg. Then ask Claude for Block 2.' }
   ];
 
   // ---------- helpers ----------
@@ -590,6 +605,49 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
 
   function videoUrl(q) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q); }
 
+  // ---------- working weights ----------
+  // kg = estimated full weight (week 6) for a 77 kg lifter whose old squat was 90 kg. Tapping a weight on the page overrides it.
+  var BASE = {
+    incl_db_press: { kg: 24, kit: 'db' }, cable_row: { kg: 60, kit: 'cable' }, db_lat_raise: { kg: 8, kit: 'db' },
+    cable_fly: { kg: 12.5, kit: 'cable', each: 'per side' }, ez_curl: { kg: 30, kit: 'bar', each: 'with the bar' },
+    rope_pushdown: { kg: 25, kit: 'cable' }, rdl: { kg: 80, kit: 'bar', each: 'with the bar' },
+    leg_press: { kg: 140, kit: 'machine', each: 'added plates' }, seated_curl: { kg: 45, kit: 'cable' },
+    stand_calf: { kg: 80, kit: 'machine' }, pallof: { kg: 15, kit: 'cable' }, flat_db_press: { kg: 28, kit: 'db' },
+    cs_row: { kg: 24, kit: 'db' }, pulldown_neutral: { kg: 60, kit: 'cable' }, db_shoulder_press: { kg: 18, kit: 'db' },
+    cable_lat_raise: { kg: 5, kit: 'cable', each: 'one arm' }, incl_curl: { kg: 10, kit: 'db' }, oh_triceps: { kg: 20, kit: 'cable' },
+    hip_thrust: { kg: 100, kit: 'bar', each: 'with the bar' }, bss: { kg: 16, kit: 'db' }, leg_ext: { kg: 45, kit: 'cable' },
+    lying_curl: { kg: 35, kit: 'cable' }, seated_calf: { kg: 40, kit: 'machine' }, woodchop: { kg: 15, kit: 'cable' }
+  };
+  // Per week: share of the full weight, and small steps added on top (weeks 7–11). Week 12 = 60 % of week 11.
+  var PCT = [0, 0.6, 0.7, 0.8, 0.9, 1, 1, 1, 1, 1, 1, 0.6];
+  var ADD = [0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 2, 2];
+  var myKg = store.get('r85.kg') || {};
+
+  function stepOf(b, kg) {
+    if (b.kit === 'bar') return 2.5;
+    if (b.kit === 'machine') return 5;
+    if (b.kit === 'db') return kg < 10 ? 1 : 2;
+    return kg < 10 ? 1.25 : 2.5;
+  }
+  function baseOf(id) { return myKg[id] != null ? myKg[id] : BASE[id].kg; }
+  function weekKg(id, week) {
+    var b = BASE[id], base = baseOf(id), i = week - 1, s = stepOf(b, base), raw = (base + ADD[i] * s) * PCT[i];
+    return Math.max(s, Math.round(raw / s) * s);
+  }
+  function saveWeekKg(id, week, kg) {
+    var b = BASE[id], i = week - 1, base = kg / PCT[i];
+    myKg[id] = Math.round((base - ADD[i] * stepOf(b, base)) * 4) / 4;
+    store.set('r85.kg', myKg);
+  }
+
+  function weightFor(x, w) {
+    if (x.type === 'cardio') return null;
+    if (x.type === 'squat') return { kg: w.squat, sub: 'with the bar' };
+    if (x.type === 'bw' || !BASE[x.id] || !PCT[ui.week - 1]) return { bw: true };
+    var b = BASE[x.id];
+    return { kg: weekKg(x.id, ui.week) + ' kg', sub: b.each || (b.kit === 'db' ? 'each hand' : ''), id: x.id };
+  }
+
   function prescription(x, w) {
     if (x.type === 'cardio') return x.reps;
     if (x.type === 'bw') return '3 × ' + x.reps + ' · RIR ' + w.rir;
@@ -600,14 +658,11 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
     return t;
   }
 
-  function loadTag(x, w) {
-    if (x.type === 'squat') return w.squat;
-    if (x.type === 'main' || x.type === 'iso') {
-      if (/^~\d+ %/.test(w.load)) return w.load.replace(' of your old weights', ' of old');
-      if (/^−40/.test(w.load)) return '−40 %';
-    }
-    return null;
-  }
+  function dayKind(key) { return !key ? 'rest' : (key === 'run' || key === 'runsauna' || key === 'walk') ? 'easy' : 'train'; }
+
+  var SHOP = /github\.io$|^localhost$|^127\./.test(location.hostname) || location.protocol === 'file:'
+    ? '../shop-and-prep/' : 'https://mikeme1122.github.io/training-guides/shop-and-prep/';
+  $('#shopLink').href = SHOP + '#cook';
 
   // ---------- render ----------
   function renderWeek() {
@@ -615,8 +670,8 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
     $('#wkPhase').textContent = w.phase;
     $('#wkTitle').textContent = 'Week ' + ui.week + ' of 12';
     $('#hdrSub').textContent = 'Block 1 · Week ' + ui.week + ' · ' + w.phase;
-    $('#wkPrev').disabled = ui.week === 1;
-    $('#wkNext').disabled = ui.week === 12;
+    $('#wkPrev').disabled = $('#fWkPrev').disabled = ui.week === 1;
+    $('#wkNext').disabled = $('#fWkNext').disabled = ui.week === 12;
 
     var grid = $('#wkGrid'); grid.textContent = '';
     for (var i = 1; i <= 12; i++) {
@@ -632,49 +687,97 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
     var brief = $('#wkBrief'); brief.textContent = '';
     function add(k, v) { brief.appendChild(el('dt', null, k)); brief.appendChild(el('dd', null, v)); }
     add('Effort', 'RIR ' + w.rir + (w.isoLast ? ' · last isolation set RIR 0–1' : ''));
-    add('Weights', w.load);
+    add('Weights', w.load + (ADD[ui.week - 1] && PCT[ui.week - 1] === 1 ? '. The numbers below assume you did; if not, keep last week\'s weight.' : ''));
     if (w.squat) add('Squat', w.squat + ' · ' + w.sq);
     if (w.main && w.plan === PLAN_GYM) add('Sets', w.main + ' per main lift · ' + w.iso + ' per isolation');
     add('Focus', w.note);
+    $('#dayCount').textContent = w.plan === PLAN_GYM
+      ? '4 gym days: Mon, Tue, Thu, Fri. Wed and Sat are short easy runs (cardio, not gym). Sun is rest.'
+      : 'Week 1: 3 short sessions at home or outdoors (Mon, Wed, Fri) and a walk on Sat. No gym yet.';
     renderDays();
   }
 
-  function renderDays() {
+  function dayStrip(box, prefix) {
     var w = WEEKS[ui.week - 1];
-    if (ui.dayIdx == null || !w.plan[ui.dayIdx]) {
-      ui.dayIdx = w.plan[todayIdx] ? todayIdx : w.plan.findIndex(function (k) { return !!k; });
-    }
-    var strip = $('#dayStrip'); strip.textContent = '';
+    box.textContent = '';
     w.plan.forEach(function (key, i) {
-      var b = el('button'); b.type = 'button'; b.id = 'day-' + i;
+      var b = el('button', dayKind(key) === 'train' ? null : dayKind(key)); b.type = 'button'; b.id = prefix + i;
       b.appendChild(el('b', null, WD[i]));
       b.appendChild(document.createTextNode(key ? SHORT[key] : 'Rest'));
       if (i === todayIdx) b.classList.add('today');
-      if (!key) b.disabled = true;
       b.setAttribute('aria-pressed', i === ui.dayIdx ? 'true' : 'false');
       b.addEventListener('click', function () { ui.dayIdx = i; renderDays(); });
-      strip.appendChild(b);
+      box.appendChild(b);
     });
+  }
+
+  function renderDays() {
+    if (ui.dayIdx == null) ui.dayIdx = todayIdx;
+    dayStrip($('#dayStrip'), 'day-');
+    dayStrip($('#foodDays'), 'fday-');
     renderSession();
+    renderFood();
+  }
+
+  function weightEditor(x, kg) {
+    var row = el('div', 'kg-edit');
+    row.appendChild(el('span', null, 'My weight this week:'));
+    var inp = el('input'); inp.type = 'number'; inp.inputMode = 'decimal'; inp.step = '0.25'; inp.min = '0'; inp.value = kg;
+    inp.setAttribute('aria-label', x.name + ' weight in kg');
+    row.appendChild(inp); row.appendChild(el('span', null, 'kg'));
+    var save = el('button', 'save', 'Save'); save.type = 'button';
+    save.addEventListener('click', function () {
+      var v = parseFloat(String(inp.value).replace(',', '.'));
+      if (v > 0) { saveWeekKg(x.id, ui.week, v); renderSession(); }
+    });
+    var reset = el('button', null, 'Back to estimate'); reset.type = 'button';
+    reset.addEventListener('click', function () { delete myKg[x.id]; store.set('r85.kg', myKg); renderSession(); });
+    row.appendChild(save); row.appendChild(reset);
+    row.appendChild(el('span', 'muted', 'All other weeks change with it.'));
+    return row;
   }
 
   function renderSession() {
     var w = WEEKS[ui.week - 1];
-    var day = DAYS[w.plan[ui.dayIdx]];
+    var key = w.plan[ui.dayIdx];
+    var box = $('#exercises'); box.textContent = '';
+    if (!key) {
+      $('#dayName').textContent = WD[ui.dayIdx] + ' · Rest day';
+      $('#dayLen').textContent = '';
+      $('#dayFocus').textContent = 'No training today. A walk is fine. Eat the full day of food: the muscle grows on rest days.';
+      var go = el('button', 'video', 'See the food for this day →'); go.type = 'button';
+      go.addEventListener('click', function () { showTab('food'); });
+      box.appendChild(go);
+      return;
+    }
+    var day = DAYS[key];
     $('#dayName').textContent = WD[ui.dayIdx] + ' · ' + day.name;
     $('#dayLen').textContent = day.min;
     $('#dayFocus').textContent = day.focus;
-    var box = $('#exercises'); box.textContent = '';
     day.ex.forEach(function (x, i) {
       if (x.type === 'abs' && !w.abs) return;
       var card = el('div', 'ex');
       var head = el('div', 'ex-head');
       head.appendChild(el('h3', null, (i + 1) + '. ' + x.name));
-      head.appendChild(el('span', 'ex-rx num', prescription(x, w)));
+      var wt = weightFor(x, w), editor = null;
+      if (wt && wt.bw) head.appendChild(el('span', 'kg bw', 'Bodyweight'));
+      else if (wt) {
+        var k = el(wt.id ? 'button' : 'span', 'kg num', wt.kg);
+        if (wt.sub) k.appendChild(el('small', null, wt.sub));
+        if (wt.id) {
+          k.type = 'button';
+          k.setAttribute('aria-label', x.name + ': ' + wt.kg + '. Tap to change');
+          k.addEventListener('click', function () {
+            if (editor) { editor.remove(); editor = null; return; }
+            editor = weightEditor(x, parseFloat(wt.kg));
+            head.insertAdjacentElement('afterend', editor);
+          });
+        }
+        head.appendChild(k);
+      }
       card.appendChild(head);
       var meta = el('div', 'ex-meta');
-      var lt = loadTag(x, w);
-      if (lt) meta.appendChild(el('span', 'tag load num', lt));
+      meta.appendChild(el('span', 'rx num', prescription(x, w)));
       if (x.type === 'abs') meta.appendChild(el('span', 'tag', 'abs'));
       if (w.isoLast && x.type === 'iso') meta.appendChild(el('span', 'tag', 'last set RIR 0–1'));
       meta.appendChild(el('span', 'ex-note', x.cue));
@@ -701,6 +804,48 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
     });
   }
 
+  function kcalText(t) { return '≈ ' + MEALS.fmt(Math.round(t.kcal / 10) * 10) + ' kcal · ' + Math.round(t.protein) + ' g protein'; }
+
+  function renderFood() {
+    var w = WEEKS[ui.week - 1], key = w.plan[ui.dayIdx], kind = dayKind(key);
+    var plan = MEALS.dayPlan(ui.week, ui.dayIdx, kind);
+    $('#fWkTitle').textContent = 'Week ' + ui.week + ' of 12';
+    $('#fWkMenu').textContent = w.phase + ' · Menu ' + plan.menu;
+    $('#foodDayName').textContent = WD[ui.dayIdx] + ' · ' + (key ? DAYS[key].name : 'Rest day');
+    $('#foodTotal').textContent = kcalText(plan.total);
+    $('#foodDayNote').textContent = kind === 'train' ? 'Training day: protein shake after the session.'
+      : kind === 'easy' ? 'Easy day: a snack in place of the shake.'
+      : 'Rest day: the same amount of food, a snack in place of the shake.';
+    var box = $('#meals'); box.textContent = '';
+    plan.meals.forEach(function (m) {
+      var meal = el('div', 'meal');
+      var head = el('div', 'meal-head');
+      head.appendChild(el('h3', null, m.slot));
+      head.appendChild(el('span', 'meal-kcal num', kcalText(m.total)));
+      meal.appendChild(head);
+      var dish = el('div', 'dish');
+      dish.appendChild(el('b', null, m.dish));
+      if (m.source) dish.appendChild(el('span', 'small muted', m.source));
+      if (m.recipe) {
+        var a = el('a', 'small', 'How to cook ↗'); a.href = SHOP + '#recipe-' + m.recipe; a.target = '_blank'; a.rel = 'noopener';
+        dish.appendChild(a);
+      }
+      meal.appendChild(dish);
+      var ul = el('ul');
+      m.items.forEach(function (it) {
+        var li = el('li', null, MEALS.amountText(it[0], it[1]));
+        if (it[2]) li.appendChild(el('small', null, ' — ' + it[2]));
+        ul.appendChild(li);
+      });
+      meal.appendChild(ul);
+      m.take.forEach(function (t) {
+        var tk = el('div', 'take'); tk.appendChild(el('b', null, 'Take')); tk.appendChild(el('span', null, t));
+        meal.appendChild(tk);
+      });
+      box.appendChild(meal);
+    });
+  }
+
   function setWeek(n) {
     if (n < 1 || n > 12 || n === ui.week) return;
     ui.week = n; store.set('r85.ui', { week: n });
@@ -708,6 +853,8 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
   }
   $('#wkPrev').addEventListener('click', function () { setWeek(ui.week - 1); });
   $('#wkNext').addEventListener('click', function () { setWeek(ui.week + 1); });
+  $('#fWkPrev').addEventListener('click', function () { setWeek(ui.week - 1); });
+  $('#fWkNext').addEventListener('click', function () { setWeek(ui.week + 1); });
 
   // ---------- tabs ----------
   function showTab(name) {
