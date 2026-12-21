@@ -16,7 +16,7 @@
 <title>Road to 85</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: phone-first training guide. Header scrolls with the page, week switcher, day strip, exercise list with fold-out how-to, fixed bottom tab bar on phones; left tab column and two-column content on desktop. */
+/* Layout: phone-first training guide. On phones the page is an app shell: header and content scroll inside .scroller, the tab bar sits under it in normal flow (no position:fixed, which iOS misplaces when the page height changes). Left tab column and two-column content on desktop. */
 :root{
   --bg:#f1f2f5; --surface:#ffffff; --fg:#171a21; --muted:#5d6471; --line:#d9dce3; --field:#f6f7fa;
   --accent:#2a4fd6; --accent-fg:#ffffff; --accent-soft:#e3e9fb;
@@ -39,7 +39,10 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;margin:0 auto;padding-inline:16px;padding-block:0 calc(84px + env(safe-area-inset-bottom,0px));max-width:720px}
+html{height:100%;padding:0!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;margin:0;padding:env(safe-area-inset-top,0px) 0 0;height:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.scroller{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding-inline:16px}
+.scroller > header.top,.scroller > main{max-width:688px;margin-inline:auto}
 h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:.01em;line-height:1.1;margin:0;text-wrap:balance}
 h1{font-size:30px}
 h2{font-size:24px}
@@ -109,6 +112,7 @@ details.how summary::before{content:"+ ";font-weight:600}
 details.how[open] summary::before{content:"− "}
 details.how .body{padding:0 10px 10px;display:grid;gap:8px;font-size:13px}
 details.how ol{margin:0;padding-left:18px;display:grid;gap:4px}
+details.how .close{justify-self:end;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 14px;font-size:13px;font-weight:500}
 .avoid{color:var(--bad)}
 .video{display:inline-flex;align-items:center;gap:6px;font-weight:500;text-decoration:none;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);width:max-content;max-width:100%}
 .video svg{width:16px;height:16px;fill:currentColor}
@@ -134,7 +138,7 @@ ul{margin:0;padding-left:18px;display:grid;gap:6px}
 .pill.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
 .note{padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13px}
 
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+nav.tabs{flex:none;position:relative;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 nav.tabs button{background:none;border:0;border-radius:10px;padding:8px 4px;display:grid;gap:2px;justify-items:center;color:var(--muted);font-size:12px}
 nav.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accent-soft)}
@@ -165,7 +169,9 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
 .read{order:1}
 /* Desktop: header on top, tab list as a left column, Program in two columns, other tabs in two flowing columns. */
 @media (min-width:960px){
-  body{max-width:1180px;padding-block:0 32px;display:grid;grid-template-columns:184px minmax(0,1fr);grid-template-areas:"head head" "nav main";column-gap:24px}
+  body{max-width:1180px;margin:0 auto;padding:0 16px 32px;height:auto;overflow:visible;display:grid;grid-template-columns:184px minmax(0,1fr);grid-template-areas:"head head" "nav main";column-gap:24px}
+  .scroller{display:contents}
+  .scroller > header.top,.scroller > main{max-width:none;margin-inline:0}
   header.top{grid-area:head;padding-block:18px 14px}
   h1{font-size:34px}
   main{grid-area:main;padding-block:20px}
@@ -180,6 +186,7 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
 </style>
 </head>
 <body>
+<div class="scroller" id="scroller">
 <header class="top">
   <div>
     <h1>Road to 85</h1>
@@ -417,7 +424,7 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
     <span class="eyebrow">Sleep and cardio</span>
     <ul class="small">
       <li>7–9 h. A night under 6 h → the next session is 2 sets per exercise.</li>
-      <li>2 easy runs or rides a week, 20–30 min, you can talk the whole time. Outdoor in summer. More hard cardio than that slows the gain.</li>
+      <li>Cardio is optional: an easy walk, run or ride on a rest day, 20–30 min, you can talk the whole time. Not a workout. More hard cardio than that slows the gain.</li>
     </ul>
   </div>
 
@@ -428,6 +435,7 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
 </section>
 
 </main>
+</div>
 
 <nav class="tabs" aria-label="Sections">
   <button type="button" data-tab="program" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Program</button>
@@ -525,13 +533,6 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
       ex('woodchop', 'Cable woodchop', 'abs', '10 / side', 'Sides. Rotate from the hips.'),
       ex('side_plank', 'Side plank', 'abs', '30–45 s / side', 'Sides. Hips high.')
     ] },
-    run: { name: 'Easy run', min: '20–30 min', focus: 'Conversation pace. Outdoors when the weather allows.', ex: [
-      ex('run', 'Easy run or bike', 'cardio', '20–30 min', 'Heart rate roughly 120–140.')
-    ] },
-    runsauna: { name: 'Easy run + sauna', min: '60 min', focus: 'Easy cardio, then the best sauna slot of the week.', ex: [
-      ex('run', 'Easy run or bike', 'cardio', '20–30 min', 'Heart rate roughly 120–140.'),
-      ex('walk', 'Sauna', 'cardio', '15–20 min × 1–2', '80–90 °C. Water with a pinch of salt after.')
-    ] },
     r1: { name: 'Restart 1', min: '45 min', focus: 'Run + bodyweight. Every set ends 3 reps before failure.', ex: [
       ex('run', 'Easy run', 'cardio', '20 min', 'Conversation pace.'),
       ex('pushup', 'Push-ups', 'bw', '8–12', 'Body straight.'),
@@ -560,15 +561,19 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
 
   // Mon..Sun
   var PLAN_RESTART = ['r1', null, 'r2', null, 'r3', 'walk', null];
-  var PLAN_GYM = ['ua', 'la', 'run', 'ub', 'lb', 'runsauna', null];
+  var PLAN_GYM = ['ua', 'la', null, 'ub', 'lb', null, null];
+  // Week 2 (21–27 Dec): Upper A was done early, on Sun 20 Dec, so Mon is rest.
+  var PLAN_W2 = [null, 'la', null, 'ub', 'lb', null, null];
   var WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  var SHORT = { ua: 'Upper A', la: 'Lower A', ub: 'Upper B', lb: 'Lower B', run: 'Easy run', runsauna: 'Easy run', r1: 'Body', r2: 'Body', r3: 'Body', walk: 'Walk' };
+  var SHORT = { ua: 'Upper A', la: 'Lower A', ub: 'Upper B', lb: 'Lower B', r1: 'Body', r2: 'Body', r3: 'Body', walk: 'Walk' };
 
   // ---------- 12 weeks ----------
   var WEEKS = [
     { phase: 'Restart', plan: PLAN_RESTART, rir: '3', load: 'Bodyweight only', squat: null, main: 3, iso: 0, abs: 0,
       note: '3 short sessions and a walk. Nothing hard. Goal: joints, tendons, sleep rhythm. Start creatine this week.' },
-    { phase: 'Rebuild', plan: PLAN_GYM, rir: '3', load: '~60 % of your old weights', squat: '60 kg', sq: '3 × 8', main: 3, iso: 2, abs: 3,
+    { phase: 'Rebuild', plan: PLAN_W2, rir: '3', load: '~60 % of your old weights', squat: '60 kg', sq: '3 × 8', main: 3, iso: 2, abs: 3,
+      days: 'This week: Upper A is done (Sun 20 Dec). 3 gym days left: Tue, Thu, Fri. Mon, Wed, Sat and Sun are rest. From week 3: Mon, Tue, Thu, Fri.',
+      rest: { 0: 'Rest day. You did Upper A on Sun, so the body recovers today. A short walk is fine. If your legs still hurt a lot on Tue, do Lower A on Wed instead and keep Thu and Fri.' },
       note: 'First gym week. Learn the order of lifts. Leave every session feeling you could do more. Soreness is normal.' },
     { phase: 'Rebuild', plan: PLAN_GYM, rir: '2–3', load: '~70 % of your old weights', squat: '65 kg', sq: '3 × 8', main: 3, iso: 2, abs: 3,
       note: 'Weights still feel light. Good. Do not jump ahead.' },
@@ -671,7 +676,7 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
     return 'Rest 45–60 s';
   }
 
-  function dayKind(key) { return !key ? 'rest' : (key === 'run' || key === 'runsauna' || key === 'walk') ? 'easy' : 'train'; }
+  function dayKind(key) { return !key ? 'rest' : key === 'walk' ? 'easy' : 'train'; }
 
   var SHOP = /github\.io$|^localhost$|^127\./.test(location.hostname) || location.protocol === 'file:'
     ? '../shop-and-prep/' : 'https://mikeme1122.github.io/training-guides/shop-and-prep/';
@@ -702,11 +707,11 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
     add('Effort', 'RIR ' + w.rir + (w.isoLast ? ' · last isolation set RIR 0–1' : ''));
     add('Weights', w.load + (ADD[ui.week - 1] && PCT[ui.week - 1] === 1 ? '. The numbers below assume you did; if not, keep last week\'s weight.' : ''));
     if (w.squat) add('Squat', w.squat + ' · ' + w.sq);
-    if (w.main && w.plan === PLAN_GYM) add('Sets', w.main + ' per main lift · ' + w.iso + ' per isolation');
+    if (w.main && w.plan !== PLAN_RESTART) add('Sets', w.main + ' per main lift · ' + w.iso + ' per isolation');
     add('Focus', w.note);
-    $('#dayCount').textContent = w.plan === PLAN_GYM
-      ? '4 gym days: Mon, Tue, Thu, Fri. Wed and Sat are short easy runs (cardio, not gym). Sun is rest.'
-      : 'Week 1: 3 short sessions at home or outdoors (Mon, Wed, Fri) and a walk on Sat. No gym yet.';
+    $('#dayCount').textContent = w.days || (w.plan !== PLAN_RESTART
+      ? '4 gym days: Mon, Tue, Thu, Fri. Wed, Sat and Sun are rest.'
+      : 'Week 1: 3 short sessions at home or outdoors (Mon, Wed, Fri) and a walk on Sat. No gym yet.');
     renderDays();
   }
 
@@ -757,7 +762,7 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
     if (!key) {
       $('#dayName').textContent = WD[ui.dayIdx] + ' · Rest day';
       $('#dayLen').textContent = '';
-      $('#dayFocus').textContent = 'No training today. A walk is fine. Eat the full day of food: the muscle grows on rest days.';
+      $('#dayFocus').textContent = (w.rest && w.rest[ui.dayIdx]) || 'No training today. A walk is fine. Eat the full day of food: the muscle grows on rest days.';
       var go = el('button', 'video', 'See the food for this day →'); go.type = 'button';
       go.addEventListener('click', function () { showTab('food'); });
       box.appendChild(go);
@@ -812,6 +817,13 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
         a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
         a.appendChild(document.createTextNode('Watch form videos'));
         body.appendChild(a);
+        var close = el('button', 'close', 'Close'); close.type = 'button';
+        close.addEventListener('click', function () {
+          d.open = false;
+          var sum = d.querySelector('summary');
+          if (sum.getBoundingClientRect().top < $('#scroller').getBoundingClientRect().top) sum.scrollIntoView({ block: 'start' });
+        });
+        body.appendChild(close);
         d.appendChild(body);
         card.appendChild(d);
       }
@@ -877,7 +889,7 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
     $$('section.tab').forEach(function (s) { s.hidden = s.id !== 'tab-' + name; });
     $$('nav.tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === name ? 'true' : 'false'); });
     try { if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name); } catch (e) { /* history blocked: tabs still work */ }
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); $('#scroller').scrollTop = 0;
   }
   $$('nav.tabs button').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.tab); }); });
 
