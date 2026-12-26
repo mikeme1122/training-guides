@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Сушка 95">
+<meta name="theme-color" content="#eef1f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111417" media="(prefers-color-scheme: dark)">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Сушка 95</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: phone-first cut guide. Week switcher, day strip, exercise list with fold-out how-to, fixed bottom tab bar on phones; left tab column and two-column content on desktop. */
+:root{
+  --bg:#eef1f3; --surface:#ffffff; --fg:#161b1f; --muted:#59636b; --line:#d5dbe0; --field:#f3f6f8;
+  --accent:#a84f0e; --accent-fg:#ffffff; --accent-soft:#f6e4d4;
+  --good:#1f7a4d; --good-soft:#dff3e8; --warn:#8f5400; --warn-soft:#fbeccf; --bad:#b3261e; --bad-soft:#f9dedc;
+  --plate-veg:#cfe7c4; --plate-pro:#f2cdbd; --plate-carb:#f0e0ae;
+  --display:"Oswald","Arial Narrow",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111417; --surface:#1a1e22; --fg:#e8ecef; --muted:#9aa5ad; --line:#2c3338; --field:#22282d;
+    --accent:#f0a060; --accent-fg:#2a1404; --accent-soft:#3a2616;
+    --good:#5fcf8f; --good-soft:#15301f; --warn:#f0b35a; --warn-soft:#3a2a0e; --bad:#ff8a80; --bad-soft:#3d1a18;
+    --plate-veg:#2b4a2d; --plate-pro:#55302a; --plate-carb:#4d4220;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111417; --surface:#1a1e22; --fg:#e8ecef; --muted:#9aa5ad; --line:#2c3338; --field:#22282d;
+  --accent:#f0a060; --accent-fg:#2a1404; --accent-soft:#3a2616;
+  --good:#5fcf8f; --good-soft:#15301f; --warn:#f0b35a; --warn-soft:#3a2a0e; --bad:#ff8a80; --bad-soft:#3d1a18;
+  --plate-veg:#2b4a2d; --plate-pro:#55302a; --plate-carb:#4d4220;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;margin:0 auto;padding-inline:16px;padding-block:0 calc(84px + env(safe-area-inset-bottom,0px));max-width:720px}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:.01em;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:28px}
+h2{font-size:22px}
+h3{font-size:17px;font-weight:500}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{padding-block:12px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+header.top .sub{font-size:13px;color:var(--muted)}
+.goal{font-family:var(--display);font-size:15px;font-weight:500;padding:4px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+
+main{padding-block:14px}
+section.tab{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;min-width:0}
+.eyebrow{font-family:var(--display);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.road div{background:var(--field);border-radius:10px;padding:8px;min-width:0;display:grid;gap:2px;align-content:start}
+.road div.now{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--accent)}
+.road b{font-family:var(--display);font-size:19px;font-weight:600;line-height:1.1}
+.road span{font-size:12px;color:var(--muted)}
+
+.wk-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px}
+.wk-nav button{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:20px;line-height:1}
+.wk-nav button:disabled{opacity:.35;cursor:default}
+.wk-title{text-align:center;display:grid;gap:2px}
+.wk-title h2{font-size:24px}
+.wk-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.wk-grid button{border:0;background:var(--field);border-radius:6px;padding:6px 0;font-family:var(--display);font-size:15px;font-weight:500;color:var(--muted);min-width:0}
+.wk-grid button.brk{box-shadow:inset 0 -3px 0 var(--warn)}
+.wk-grid button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.brief{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;margin:0}
+.brief dt{font-family:var(--display);font-weight:500;font-size:14px;letter-spacing:.02em;color:var(--muted)}
+.brief dd{margin:0;min-width:0}
+
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.days button{border:1px solid transparent;background:var(--field);border-radius:8px;padding:6px 2px;font-size:11px;line-height:1.2;min-width:0;display:grid;gap:2px;justify-items:center;color:var(--muted)}
+.days button b{font-family:var(--display);font-size:14px;font-weight:500;color:var(--fg)}
+.days button.today{border-color:var(--accent)}
+.days button.easy{border-style:dashed;border-color:var(--line)}
+.days button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.days button[aria-pressed="true"] b{color:var(--accent-fg)}
+.days button:disabled{cursor:default;opacity:.6;background:transparent;border-color:var(--line)}
+
+.ex{display:grid;gap:6px;padding-block:12px;border-top:1px solid var(--line)}
+.ex:first-child{border-top:0;padding-top:2px}
+.ex-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ex-head h3{min-width:0}
+.ex-rx{font-family:var(--display);font-size:16px;font-weight:500;color:var(--accent);white-space:nowrap}
+.ex-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--field);border:1px solid var(--line)}
+.tag.rest{background:var(--warn-soft);color:var(--warn);border-color:transparent;white-space:nowrap}
+.tag.load{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.ex-note{font-size:13px;color:var(--muted)}
+details.how{border-radius:8px;background:var(--field)}
+details.how summary{cursor:pointer;padding:7px 10px;font-size:13px;font-weight:500;color:var(--accent);list-style:none}
+details.how summary::-webkit-details-marker{display:none}
+details.how summary::before{content:"+ ";font-weight:600}
+details.how[open] summary::before{content:"− "}
+details.how .body{padding:0 10px 10px;display:grid;gap:8px;font-size:13px}
+details.how ol{margin:0;padding-left:18px;display:grid;gap:4px}
+.avoid{color:var(--bad)}
+.video{display:inline-flex;align-items:center;gap:6px;font-weight:500;text-decoration:none;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);width:max-content;max-width:100%;font-size:13px}
+.video svg{width:16px;height:16px;fill:currentColor}
+
+.plate-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.plate{width:128px;height:128px;flex:none}
+.plate .rim{fill:var(--surface);stroke:var(--line);stroke-width:2}
+.plate path{stroke:var(--surface);stroke-width:1.5}
+.plate .veg{fill:var(--plate-veg)} .plate .pro{fill:var(--plate-pro)} .plate .carb{fill:var(--plate-carb)}
+.plate text{fill:var(--fg);font-family:var(--body);font-size:8.5px;text-anchor:middle}
+.plate-row > div{flex:1 1 220px;min-width:0;display:grid;gap:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px;border-top:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-weight:500;letter-spacing:.03em;font-size:14px}
+tr:first-child th,tr:first-child td{border-top:0}
+tr.sum td{font-weight:600}
+td.r,th.r{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto;min-width:0}
+ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--field);border:1px solid var(--line)}
+.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.note{padding:10px 12px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-size:13px}
+.ok{padding:10px 12px;border-radius:10px;background:var(--good-soft);color:var(--good);font-size:13px}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+nav.tabs button{background:none;border:0;border-radius:10px;padding:8px 4px;display:grid;gap:2px;justify-items:center;color:var(--muted);font-size:12px}
+nav.tabs button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accent-soft)}
+.col-a,.col-b{display:contents}
+.read{order:1}
+@media (min-width:960px){
+  body{max-width:1180px;padding-block:0 32px;display:grid;grid-template-columns:184px minmax(0,1fr);grid-template-areas:"head head" "nav main";column-gap:24px}
+  header.top{grid-area:head;padding-block:18px 14px}
+  h1{font-size:32px}
+  main{grid-area:main;padding-block:20px}
+  nav.tabs{grid-area:nav;position:sticky;top:calc(20px + env(safe-area-inset-top,0px));align-self:start;margin-top:20px;left:auto;right:auto;bottom:auto;z-index:auto;background:none;border-top:0;padding:0;grid-template-columns:1fr;gap:4px}
+  nav.tabs button{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:15px;text-align:left}
+  section.prog{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start}
+  .col-a,.col-b{display:grid;gap:14px;align-content:start;min-width:0}
+  section.tab:not(.prog){display:block;columns:2;column-gap:14px}
+  section.tab:not(.prog) > .card{break-inside:avoid;margin-bottom:14px}
+}
+@media (max-width:380px){.wk-grid{grid-template-columns:repeat(6,1fr)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div>
+    <h1>Сушка 95</h1>
+    <p class="sub" id="hdrSub">Неделя 1 из 12 · Возвращение</p>
+  </div>
+  <span class="goal num">95 → ~88 кг</span>
+</header>
+
+<main>
+
+<!-- ============ ПРОГРАММА ============ -->
+<section class="tab prog" id="tab-program">
+<div class="col-a">
+  <div class="card">
+    <div class="row between"><span class="eyebrow">Дорога</span><span class="small muted">12 недель · 183 см</span></div>
+    <div class="road" id="road">
+      <div data-stage="0"><b class="num">95→91</b><span>Недели 1–6 · Сушка 1</span><span>−0,5…0,9 кг в неделю</span></div>
+      <div data-stage="1"><b class="num">≈91</b><span>Неделя 7 · Перерыв</span><span>Еда на поддержке, лёгкий зал</span></div>
+      <div data-stage="2"><b class="num">91→88</b><span>Недели 8–12 · Сушка 2</span><span>Потом замеры и новый план</span></div>
+    </div>
+    <p class="small muted">Главная цифра — талия, не весы. Цель за 12 недель: талия на 6–8 см меньше, сила в базовых упражнениях та же или выше.</p>
+  </div>
+
+  <div class="card">
+    <div class="wk-nav">
+      <button type="button" id="wkPrev" aria-label="Предыдущая неделя">‹</button>
+      <div class="wk-title"><span class="eyebrow" id="wkPhase">Возвращение</span><h2 id="wkTitle">Неделя 1</h2></div>
+      <button type="button" id="wkNext" aria-label="Следующая неделя">›</button>
+    </div>
+    <div class="wk-grid" id="wkGrid" role="group" aria-label="Недели"></div>
+    <dl class="brief" id="wkBrief"></dl>
+  </div>
+
+  <div class="card read">
+    <span class="eyebrow">Как читать строку</span>
+    <p class="small"><b>3 × 8–10 · RIR 2</b> = 3 рабочих подхода по 8–10 повторений; каждый подход заканчивай, когда в запасе ещё 2 повтора. Разминочные подходы не считаются.</p>
+    <p class="small"><b>Отдых 2 мин</b> = пауза между подходами одного упражнения. Между упражнениями — сколько нужно, чтобы поставить следующее.</p>
+    <p class="small">Все рабочие подходы дошли до верхней цифры (10) — на следующей неделе добавь шаг: +2,5 кг на штанге и тренажёрах, +1–2 кг на гантель. На сушке тот же вес на те же повторы — уже победа.</p>
+  </div>
+</div>
+<div class="col-b">
+  <div class="card">
+    <span class="eyebrow">Выбери день</span>
+    <p class="small muted">Зал: Пн, Ср, Пт. Вт и Чт — быстрая ходьба, Сб — длинная прогулка, Вс — отдых. Дни можно сдвинуть; главное — между залами хотя бы один день.</p>
+    <div class="days" id="dayStrip"></div>
+    <div class="row between">
+      <h2 id="dayName">Тренировка</h2>
+      <span class="small muted" id="dayLen"></span>
+    </div>
+    <p class="small muted" id="dayFocus"></p>
+    <div id="exercises"></div>
+  </div>
+</div>
+</section>
+
+<!-- ============ ПИТАНИЕ ============ -->
+<section class="tab" id="tab-food" hidden>
+  <div class="card">
+    <span class="eyebrow">Норма в день</span>
+    <div class="scroll">
+      <table>
+        <tr><th>Недели</th><th class="r">ккал</th><th class="r">Белок</th><th class="r">Жиры</th></tr>
+        <tr><td>Сушка · 1–6, 8–11</td><td class="r num">~2 300</td><td class="r num">180–200 г</td><td class="r num">70 г +</td></tr>
+        <tr><td>Перерыв · 7 и 12</td><td class="r num">~2 800</td><td class="r num">180–200 г</td><td class="r num">80 г +</td></tr>
+      </table>
+    </div>
+    <p class="small muted">Расчёт: обмен в покое ≈ 1 950 ккал, с залом и шагами расход ≈ 2 800–2 900. Минус 500–600 ккал в день = около −0,5…0,8 кг жира в неделю.</p>
+    <p class="note">Не ешь меньше 2 000 ккал в день. Ниже этого уходит мышца, падает сила, и сушка ломается на 4-й неделе.</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Пример дня · ~2 300 ккал</span>
+    <div class="scroll">
+      <table>
+        <tr><th>Приём</th><th>Что</th><th class="r">ккал</th><th class="r">Белок</th></tr>
+        <tr><td>Завтрак</td><td>60 г овсянки на 250 мл молока 1,5 % · 1 скуп протеина · 100 г ягод</td><td class="r num">515</td><td class="r num">42 г</td></tr>
+        <tr><td>Обед</td><td>200 г куриной грудки · 70 г риса или гречки (сухих) · 250 г овощей · 1 ст. л. масла</td><td class="r num">635</td><td class="r num">55 г</td></tr>
+        <tr><td>Перекус</td><td>300 г скира или греческого йогурта 0 % · 1 яблоко</td><td class="r num">285</td><td class="r num">33 г</td></tr>
+        <tr><td>Ужин</td><td>250 г трески или минтая · 400 г картофеля · 250 г овощей · 1 ст. л. масла</td><td class="r num">675</td><td class="r num">56 г</td></tr>
+        <tr><td>Вечер</td><td>200 г творога 2 %</td><td class="r num">205</td><td class="r num">36 г</td></tr>
+        <tr class="sum"><td>Итого</td><td></td><td class="r num">≈2 315</td><td class="r num">≈220 г</td></tr>
+      </table>
+    </div>
+    <p class="small muted">Граммы — сырой или сухой вес: крупу и мясо взвешивай до готовки. В день зала крупный углевод — в приёме до и после тренировки.</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Без весов · порции ладонью</span>
+    <div class="scroll">
+      <table>
+        <tr><th>На приём · 4 в день</th><th>Сколько</th><th>Примеры</th></tr>
+        <tr><td>Белок</td><td class="num">2 ладони</td><td>курица, индейка, говядина, рыба, яйца, творог, скир</td></tr>
+        <tr><td>Углеводы</td><td class="num">1 горсть<br><span class="small muted">2 после зала</span></td><td>рис, гречка, картофель, овсянка, тёмный хлеб, макароны, фрукты</td></tr>
+        <tr><td>Жиры</td><td class="num">1 большой палец</td><td>масло, орехи, сыр, авокадо, арахисовая паста</td></tr>
+        <tr><td>Овощи</td><td class="num">2 кулака</td><td>любые; заморозка тоже подходит</td></tr>
+      </table>
+    </div>
+    <div class="plate-row">
+      <svg class="plate" viewBox="0 0 120 120" role="img" aria-label="Тарелка: половина овощи, четверть белок, четверть углеводы"><circle class="rim" cx="60" cy="60" r="58"/><path class="veg" d="M60 60 L60 10 A50 50 0 0 1 60 110 Z"/><path class="pro" d="M60 60 L10 60 A50 50 0 0 1 60 10 Z"/><path class="carb" d="M60 60 L60 110 A50 50 0 0 1 10 60 Z"/><text x="85" y="63">Овощи</text><text x="37" y="44">Белок</text><text x="37" y="85">Углеводы</text></svg>
+      <div>
+        <p class="small"><b>Проверка тарелкой</b> · обычная тарелка 26–27 см: половина овощи, четверть белок, четверть углеводы, плюс 1 палец жира.</p>
+        <ul class="small">
+          <li>1 ладонь ≈ 120–150 г готового мяса или рыбы</li>
+          <li>1 горсть ≈ 100 г готового риса или гречки, 1 средняя картофелина, 1 фрукт</li>
+          <li>1 палец ≈ 1 ст. л. масла или 15 г орехов</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Замены · те же граммы</span>
+    <div class="scroll">
+      <table>
+        <tr><th>В плане</th><th>Можно заменить на</th></tr>
+        <tr><td>200 г куриной грудки</td><td>200 г индейки · 180 г говяжьего фарша 5 % · 250 г трески · 2 банки тунца в своём соку</td></tr>
+        <tr><td>70 г риса, сухого</td><td>70 г гречки · 80 г макарон · 300 г картофеля · 2 куска тёмного хлеба</td></tr>
+        <tr><td>300 г скира</td><td>250 г творога 2 % · 1 скуп протеина в 300 мл молока</td></tr>
+        <tr><td>1 ст. л. масла</td><td>15 г орехов · 20 г твёрдого сыра · ½ авокадо</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Контроль темпа · раз в неделю</span>
+    <ul class="small">
+      <li>Весы 3–4 утра в неделю: после туалета, до еды. Сравнивай среднее за неделю, не один день.</li>
+      <li>Талия раз в неделю на уровне пупка, утром. Фото спереди и сбоку раз в 4 недели, тот же свет.</li>
+      <li><b>Цель: −0,5…−0,9 кг в неделю.</b> Первая неделя может дать −1,5…2 кг: это вода, не жир.</li>
+      <li>2 недели подряд медленнее −0,3 кг и талия стоит: убери 1 горсть углеводов в день (≈150 ккал) или добавь 2 000 шагов.</li>
+      <li>Быстрее −1,2 кг в неделю 2 недели подряд: добавь горсть углеводов обратно.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Шесть правил</span>
+    <ul class="small">
+      <li>Белок в каждом приёме, 40 г и больше. Он держит мышцы и убирает голод.</li>
+      <li>Овощи первыми на тарелке: объём почти без калорий.</li>
+      <li>Напитки без калорий: вода, чай, кофе, зеро. Сок, сладкий кофе и пиво — это еда.</li>
+      <li>Алкоголь — максимум 1–2 порции в неделю. Пиво и закуска к нему съедают дефицит целого дня.</li>
+      <li>Никаких «читмилов на весь день». Одна запланированная еда вне дома в неделю — нормально: сначала белок.</li>
+      <li>Вода 2,5–3 л в день, больше в дни зала и бани.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ ДОБАВКИ ============ -->
+<section class="tab" id="tab-supplements" hidden>
+  <div class="card">
+    <span class="eyebrow">Основа · принимать</span>
+    <div class="ex">
+      <div class="ex-head"><h3>Креатин моногидрат</h3><span class="ex-rx">3–5 г / день</span></div>
+      <p class="small">Каждый день с любой едой, и в дни отдыха. Без загрузки. Помогает сохранить силу и мышцы на сушке. Безопасен для здоровых почек. Первые 2–3 недели весы покажут +1–1,5 кг: это вода в мышцах, не жир. Эти недели оценивай по талии.</p>
+    </div>
+    <div class="ex">
+      <div class="ex-head"><h3>Сывороточный протеин</h3><span class="ex-rx">1–2 скупа</span></div>
+      <p class="small">Утром в овсянку и/или после зала. Не больше 2 скупов в день. Сначала еда; протеин только закрывает недобор белка.</p>
+    </div>
+    <div class="ex">
+      <div class="ex-head"><h3>Витамин D3</h3><span class="ex-rx">1 000–2 000 МЕ</span></div>
+      <p class="small">Каждый день с октября по апрель, с едой, где есть жир. Лучше сначала сдать анализ 25(OH)D. Без врача — не больше 4 000 МЕ.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">По желанию · если нужно</span>
+    <ul class="small">
+      <li><b>Омега-3</b> · 1–2 г EPA+DHA в день, если жирная рыба реже двух раз в неделю.</li>
+      <li><b>Магний</b> (глицинат или цитрат) · 200–300 мг вечером, если плохой сон или судороги.</li>
+      <li><b>Кофеин</b> · 1–2 чашки кофе за 45 мин до зала. После 15:00 — нет: плохой сон = голодный день.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Не тратить деньги</span>
+    <div class="pill-row">
+      <span class="pill bad">жиросжигатели</span><span class="pill bad">L-карнитин</span><span class="pill bad">BCAA</span><span class="pill bad">тестобустеры</span><span class="pill bad">мочегонные</span><span class="pill bad">детокс-чаи</span><span class="pill bad">гейнеры</span><span class="pill bad">«смеси» без состава</span>
+    </div>
+    <p class="small muted">Ни одно из этого не сжигает жир лучше дефицита и шагов. Некоторые бьют по сердцу, печени или гормонам. BCAA при 180+ г белка в день ничего не добавляют.</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Покупать безопасно</span>
+    <ul class="small">
+      <li>Ищи знак <b>Informed Sport</b> или <b>NSF Certified for Sport</b>: партии проверены, скрытых веществ нет.</li>
+      <li>Однокомпонентные продукты: креатин моногидрат, сывороточный протеин, D3. Ничего «с добавками».</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">До старта</span>
+    <p class="small">Один раз сдать кровь: <b>25(OH)D</b>, ферритин, общий анализ крови, <b>глюкоза или HbA1c</b>, <b>липидный профиль</b>, ТТГ, АЛТ/АСТ, креатинин. И измерить давление. Креатин немного поднимает креатинин — это ожидаемо, скажи врачу, что принимаешь.</p>
+  </div>
+</section>
+
+<!-- ============ ПРАВИЛА ============ -->
+<section class="tab" id="tab-rules" hidden>
+  <div class="card">
+    <span class="eyebrow">Почему ~88 кг, а не «как можно меньше»</span>
+    <p class="small">При 183 см и 95 кг, скорее всего, 22–26 % жира. Если мышцы сохранить, 88 кг — это около 17–19 %: заметно суше, пресс начинает проступать сверху. После 12 недель — замеры, неделя-две на поддержке, потом решение: ещё один блок сушки или набор.</p>
+    <p class="small muted">Если есть InBody или похожие весы в зале — сделай замер в неделю 1 и в неделю 12 на той же машине, утром, натощак.</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Возвращение после перерыва</span>
+    <ul class="small">
+      <li>Недели 1–2 намеренно лёгкие. Мышечная память вернёт силу быстро, а связки и суставы — медленнее. Травма в неделю 2 стоит дороже, чем вся сушка.</li>
+      <li>Перед первым рабочим подходом: 5 мин велосипед + 2–3 разминочных подхода с ростом веса.</li>
+      <li>Крепатура в первые 2 недели — нормально. Боль в суставе выше 3 из 10 — замени упражнение на тренажёр в этот день.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Стоп-сигналы</span>
+    <p class="small">2 недели ешь на уровне перерыва (~2 800 ккал) и меняй план, если:</p>
+    <ul class="small">
+      <li>сила падает 2 недели подряд;</li>
+      <li>сон хуже больше недели, постоянная усталость;</li>
+      <li>заметно упало либидо;</li>
+      <li>голова кружится, всё время холодно;</li>
+      <li>мысли о еде весь день или срывы.</li>
+    </ul>
+    <p class="small muted">Это значит, что сушка слишком жёсткая. Медленная сушка доходит до конца, жёсткая — останавливается на полпути.</p>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Прогресс без дневника</span>
+    <ul class="small">
+      <li>Помни одну цифру на упражнение: вес прошлой недели. Достаточно заметки в телефоне.</li>
+      <li>Все подходы дошли до верхней цифры → на следующей неделе маленький шаг вверх.</li>
+      <li>Тот же вес на те же повторы неделями — план работает, мышцы на месте.</li>
+      <li>Сила падает 2 недели подряд → +1 горсть углеводов в день.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Шаги и сон</span>
+    <ul class="small">
+      <li><b>8 000–10 000 шагов в день.</b> За неделю шаги сжигают больше, чем любая тяжёлая кардио-тренировка, и не мешают восстановлению. Пешком до метро, лестница, звонки на ходу.</li>
+      <li>Сон 7–9 ч. После ночи меньше 6 ч голод сильнее весь день, а в зале — по 2 подхода.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Болезнь</span>
+    <ul class="small">
+      <li><b>Правило шеи.</b> Только насморк или горло: лёгкая тренировка, по 2 подхода. Температура, кашель, ломота: отдых без чувства вины.</li>
+      <li>Дни болезни — не дни сушки: ешь на уровне перерыва, пока не поправишься.</li>
+      <li>Пропуск больше недели: повтори ту неделю, на которой остановился.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Баня и сауна</span>
+    <ul class="small">
+      <li>Лучшее время — после тренировки или вечером в день отдыха, 15–20 мин, 1–2 захода.</li>
+      <li>Не перед залом: сила ниже на несколько часов.</li>
+      <li>Весы после бани показывают −1 кг — это вода, она вернётся. Не взвешивайся после бани.</li>
+      <li>На сушке голова кружится быстрее: вставай медленно, потом 0,5–1 л воды со щепоткой соли.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <span class="eyebrow">Праздники</span>
+    <ul class="small">
+      <li>Праздничный день — еда на уровне перерыва, не «всё подряд». Сначала белок, потом что хочется. Прогулку не пропускать.</li>
+      <li>2–3 свободных дня не отменяют недели работы. Утром — обычные порции, без «наказаний».</li>
+      <li>Отпуск в середине плана — сделай его неделей 7 (перерыв), потом продолжай.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<nav class="tabs" aria-label="Разделы">
+  <button type="button" id="tabbtn-program" data-tab="program" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>Программа</button>
+  <button type="button" id="tabbtn-food" data-tab="food" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 11h16M5 11a7 7 0 0 1 14 0M3 15h18M6 15l1 4h10l1-4"/></svg>Питание</button>
+  <button type="button" id="tabbtn-supplements" data-tab="supplements" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M8 3h8v4H8zM7 7h10v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM10 12h4"/></svg>Добавки</button>
+  <button type="button" id="tabbtn-rules" data-tab="rules" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4"/></svg>Правила</button>
+</nav>
+
+<script>
+(function () {
+  'use strict';
+
+  // steps: setup -> movement -> finish; avoid: the one mistake; q: video search
+  var HOW = {
+    squat: { steps: ['Гриф на верхней части трапеций, стопы на ширине плеч, носки чуть наружу (15–30°).', 'Глубокий вдох в живот, напряги пресс, опускайся между бёдер за 2–3 с.', 'Колени идут по линии носков, пятки на полу. Вставай через середину стопы.'], avoid: 'Колени заваливаются внутрь на подъёме или отскок снизу.', q: 'присед со штангой техника' },
+    bench: { steps: ['Глаза под грифом, лопатки сведены и опущены, стопы плотно на полу.', 'Хват чуть шире плеч. Опускай гриф за 2 с на низ груди, локти около 45–60° от корпуса.', 'Жми вверх и чуть назад, к плечам. Ягодицы на скамье.'], avoid: 'Локти разведены на 90°: тяжело для плеч.', q: 'жим штанги лёжа техника' },
+    cable_row: { steps: ['Стопы на упоре, колени мягкие, грудь вперёд.', 'Тяни рукоять к низу рёбер, локти близко к корпусу.', 'Пауза 1 с. На возврате дай лопаткам уйти вперёд — полное растяжение.'], avoid: 'Раскачка корпусом, чтобы сдвинуть вес.', q: 'тяга горизонтального блока техника' },
+    db_lat_raise: { steps: ['Стой ровно, лёгкий наклон вперёд, гантели по бокам.', 'Поднимай в стороны, локти чуть согнуты; веди локтями, не кистями.', 'Стоп на высоте плеч. Опускай за 2–3 с.'], avoid: 'Махи корпусом и подъём плеч к ушам.', q: 'махи гантелями в стороны техника' },
+    rope_pushdown: { steps: ['Канат на верхнем блоке. Локти прижаты к рёбрам.', 'Разгибай вниз, внизу разведи концы каната.', 'Предплечья возвращаются чуть выше 90°.'], avoid: 'Локти уходят вперёд, корпус наваливается на канат.', q: 'разгибание рук на блоке с канатом техника' },
+    knee_raise: { steps: ['Вис на перекладине, плечи активны (чуть опущены).', 'Подтяни колени к груди и подкрути таз вверх.', 'Опускай медленно, без раскачки.'], avoid: 'Раскачка: работают сгибатели бедра, а не пресс.', q: 'подъём коленей в висе техника' },
+    rdl: { steps: ['Стой со штангой, колени мягкие.', 'Отводи таз назад; гриф скользит по бёдрам, спина прямая.', 'Стоп на середине голени или когда бицепс бедра натянут. Вставай, толкая таз вперёд.'], avoid: 'Круглая поясница, чтобы опустить ниже.', q: 'румынская тяга техника' },
+    incl_db_press: { steps: ['Скамья 30°. Сядь, закинь гантели коленями.', 'Лопатки сведены и опущены, стопы на полу.', 'Опускай за 2 с к верху груди, локти около 45°. Жми вверх и чуть внутрь.'], avoid: 'Скамья круче 45°: это уже жим на плечи.', q: 'жим гантелей на наклонной скамье техника' },
+    pulldown: { steps: ['Нейтральная рукоять (ладони друг к другу), бёдра под валиком.', 'Лёгкий наклон назад, грудь вверх.', 'Тяни локти к бёдрам, рукоять к верху груди. Возврат до полного растяжения.'], avoid: 'Сильный отклон назад: получается тяга к поясу.', q: 'тяга верхнего блока узким хватом техника' },
+    seated_curl: { steps: ['Ось колена на одной линии с осью тренажёра.', 'Валик плотно на бёдрах.', 'Сгибай до конца, возврат за 2 с до полного растяжения.'], avoid: 'Отрыв таза, чтобы дожать повтор.', q: 'сгибание ног сидя в тренажере техника' },
+    ez_curl: { steps: ['Хват за изгибы EZ-грифа, на ширине плеч.', 'Локти у корпуса. Сгибай до верха.', 'Опускай за 2 с до прямых рук.'], avoid: 'Отклон назад и заброс веса корпусом.', q: 'подъём EZ штанги на бицепс техника' },
+    pallof: { steps: ['Блок на уровне груди. Встань боком, стопы на ширине бёдер.', 'Рукоять у груди, выжми прямо вперёд.', 'Держи 2 с, верни. Блок тянет — таз не поворачивается.'], avoid: 'Слишком близко к блоку: нет натяжения, нет работы.', q: 'pallof press техника' },
+    leg_press: { steps: ['Спина и таз плотно на спинке.', 'Стопы на ширине бёдер, по центру платформы.', 'Опускай до ~90° в колене или пока таз не начал отрываться. Жми, не выпрямляя колени в замок.'], avoid: 'Слишком глубоко: поясница скручивается со спинки.', q: 'жим ногами техника' },
+    pullup: { steps: ['Хват чуть шире плеч. Нет 6 повторов — гравитрон или резинка.', 'Старт из виса, сначала опусти плечи.', 'Тяни грудь к перекладине, подбородок выше неё. Опускайся за 2 с до полного виса.'], avoid: 'Половинчатые повторы и рывки ногами.', q: 'подтягивания техника для начинающих' },
+    db_shoulder_press: { steps: ['Скамья почти вертикально (около 80°), спина на спинке.', 'Гантели на уровне ушей, предплечья вертикально.', 'Жми вверх над головой, опускай за 2 с.'], avoid: 'Прогиб спины от спинки.', q: 'жим гантелей сидя техника' },
+    cs_row: { steps: ['Грудь на наклонной скамье (30–45°) или в тренажёре с упором.', 'Тяни к низу рёбер, локти около 45° в стороны.', 'Сведи лопатки на 1 с, опусти до полного растяжения.'], avoid: 'Отрыв груди от упора, чтобы читерить.', q: 'тяга гантелей лёжа на наклонной скамье техника' },
+    face_pull: { steps: ['Канат на верхнем блоке, на уровне лица.', 'Тяни канат к глазам, руки врозь, локти высоко.', 'Сожми заднюю дельту на 1 с, возвращай медленно.'], avoid: 'Отклон назад и тяга поясницей.', q: 'face pull техника' },
+    calf: { steps: ['Носки на краю платформы, пятки свободны.', 'Опустись в полное растяжение, держи 2 с.', 'Поднимись как можно выше, держи 1 с.'], avoid: 'Быстрые пружинистые полуповторы.', q: 'подъём на носки стоя техника' },
+    plank: { steps: ['Предплечья на полу, локти под плечами.', 'Сожми ягодицы, рёбра вниз.', 'Прямая линия, дыши спокойно.'], avoid: 'Таз слишком высоко или провисает.', q: 'планка техника' },
+    z2: { steps: ['Быстрая ходьба на улице: дышишь чаще, но можешь говорить полными фразами.', 'Или велотренажёр, эллипс.', 'Беговая дорожка: наклон 8–12 %, скорость 5–6 км/ч, руки не на поручнях.'], avoid: 'Превратить её в тяжёлую тренировку: она съедает восстановление.', q: 'ходьба в гору на беговой дорожке для похудения' },
+    long_walk: { steps: ['60–90 мин ровным шагом, лучше на улице. Поход или спокойный велосипед тоже считаются.', 'После — баня, если есть: 15–20 мин, 1–2 захода.', 'Выпей 0,5–1 л воды.'], avoid: 'Пропустить, потому что «это просто прогулка»: прогулки делают большую часть сушки.', q: 'ходьба для сжигания жира' }
+  };
+
+  // type: main | iso | abs | cardio
+  function ex(id, name, type, reps, rest, cue) { return { id: id, name: name, type: type, reps: reps, rest: rest, cue: cue }; }
+  var DAYS = {
+    a: { name: 'Зал A · всё тело', min: '60–70 мин', focus: 'Присед и жим лёжа. 5 мин велосипед + 2–3 разминочных подхода приседа.', ex: [
+      ex('squat', 'Присед со штангой', 'main', '6–8', '2–3 мин', 'Пятки на полу, 3 с вниз.'),
+      ex('bench', 'Жим штанги лёжа', 'main', '6–8', '2–3 мин', 'Лопатки сведены.'),
+      ex('cable_row', 'Тяга горизонтального блока', 'main', '10–12', '2 мин', 'Пауза 1 с у рёбер.'),
+      ex('db_lat_raise', 'Махи гантелями в стороны', 'iso', '12–15', '1 мин', 'Веди локтями.'),
+      ex('rope_pushdown', 'Разгибание рук на блоке', 'iso', '10–12', '1 мин', 'Локти прижаты.'),
+      ex('knee_raise', 'Подъём коленей в висе', 'abs', '10–15', '1 мин', 'Подкручивай таз.')
+    ] },
+    b: { name: 'Зал B · всё тело', min: '55–65 мин', focus: 'Румынская тяга и верх. 5 мин велосипед + 2 разминочных подхода тяги.', ex: [
+      ex('rdl', 'Румынская тяга', 'main', '8–10', '2–3 мин', 'Таз назад, спина ровная.'),
+      ex('incl_db_press', 'Жим гантелей на наклонной', 'main', '8–10', '2 мин', 'Скамья 30°, 2 с вниз.'),
+      ex('pulldown', 'Тяга верхнего блока, узкий хват', 'main', '8–10', '2 мин', 'Локти к бёдрам.'),
+      ex('seated_curl', 'Сгибание ног сидя', 'iso', '10–12', '1,5 мин', '2 с на возврате.'),
+      ex('ez_curl', 'Подъём EZ-штанги на бицепс', 'iso', '10–12', '1 мин', 'Без раскачки.'),
+      ex('pallof', 'Pallof press', 'abs', '10 / сторона', '1 мин', 'Таз не поворачивается.')
+    ] },
+    c: { name: 'Зал C · всё тело', min: '60–70 мин', focus: 'Жим ногами, подтягивания, плечи. 5 мин велосипед + 2 лёгких подхода жима ногами.', ex: [
+      ex('leg_press', 'Жим ногами', 'main', '10–12', '2 мин', 'Поясница на спинке.'),
+      ex('pullup', 'Подтягивания (или гравитрон)', 'main', '6–10', '2–3 мин', 'Из полного виса.'),
+      ex('db_shoulder_press', 'Жим гантелей сидя', 'main', '8–10', '2 мин', 'Спина на спинке.'),
+      ex('cs_row', 'Тяга гантелей с упором грудью', 'main', '10–12', '2 мин', 'Грудь на скамье.'),
+      ex('face_pull', 'Face pull', 'iso', '12–15', '1 мин', 'Локти высоко. Для осанки.'),
+      ex('calf', 'Подъём на носки стоя', 'iso', '10–15', '1 мин', '2 с внизу.'),
+      ex('plank', 'Планка', 'abs', '30–60 с', '1 мин', 'Ягодицы сжаты.')
+    ] },
+    walk: { name: 'Быстрая ходьба', min: '40–60 мин', focus: 'Лёгкий темп: можешь говорить всё время. Пульс примерно 115–135.', ex: [
+      ex('z2', 'Быстрая ходьба, вело или эллипс', 'cardio', '40–60 мин', null, 'На улице, если погода позволяет.')
+    ] },
+    long: { name: 'Длинная прогулка', min: '60–90 мин', focus: 'Долго и спокойно. Семья и собака тоже считаются.', ex: [
+      ex('long_walk', 'Прогулка, поход или велосипед', 'cardio', '60–90 мин', null, 'После — баня, если есть.')
+    ] }
+  };
+
+  var PLAN = ['a', 'walk', 'b', 'walk', 'c', 'long', null];
+  var WD = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+  var SHORT = { a: 'Зал A', b: 'Зал B', c: 'Зал C', walk: 'Ходьба', long: 'Прогулка' };
+  var CUT = 'Сушка · ~2 300 ккал · белок 180–200 г';
+  var MAINT = 'Перерыв · ~2 800 ккал · +2 горсти углеводов, +1 палец жира';
+
+  var WEEKS = [
+    { phase: 'Возвращение', rir: '4', load: 'Лёгкий вес: ты мог бы сделать ещё 4 повтора', tag: 'лёгкий вес', main: 2, iso: 2, abs: 2, food: CUT, steps: '7 000–8 000 в день',
+      note: 'Вспомни технику. Взвесься 3 утра — это стартовое среднее. Измерь талию, сделай фото. Начни креатин и D3.' },
+    { phase: 'Возвращение', rir: '3', load: 'Вес недели 1, где было легко — +1 шаг', tag: null, main: 3, iso: 2, abs: 2, food: CUT, steps: '8 000–10 000 в день',
+      note: 'Третий рабочий подход возвращается. Голод в первые 2 недели — нормально: сначала овощи и белок.' },
+    { phase: 'Сушка 1', rir: '2', load: '+1 шаг, где все подходы дошли до верхней цифры', tag: null, main: 3, iso: 2, abs: 3, food: CUT, steps: '8 000–10 000 в день',
+      note: 'Сила растёт быстро — мышечная память. Не гонись за весом: чистые повторы.' },
+    { phase: 'Сушка 1', rir: '2', load: '+1 шаг, где все подходы дошли до верхней цифры', tag: null, main: 3, iso: 2, abs: 3, food: CUT, steps: '8 000–10 000 в день',
+      note: 'Проверка: среднее около 92–93 кг, талия на 2–3 см меньше, чем в неделю 1.' },
+    { phase: 'Сушка 1', rir: '1–2', load: '+1 шаг, где все подходы дошли до верхней цифры', tag: null, main: 3, iso: 2, abs: 3, food: CUT, steps: '8 000–10 000 в день',
+      note: 'Последний подход каждого базового упражнения — чуть тяжелее. Только чистые повторы.' },
+    { phase: 'Сушка 1', rir: '1–2', load: 'Держи или +1 шаг', tag: null, main: 3, iso: 2, abs: 3, food: CUT, steps: '8 000–10 000 в день',
+      note: 'Последняя неделя Сушки 1. Ожидаемо около 91 кг. Запомни веса — неделя 8 начинается с них.' },
+    { phase: 'Перерыв', brk: true, rir: '3–4', load: '−30 % от прошлой недели', tag: '−30 %', main: 2, iso: 2, abs: 2, food: MAINT, steps: '8 000–10 000 в день',
+      note: 'Ешь больше, тренируйся легко. Весы покажут +0,5–1 кг: гликоген и вода, не жир. Уйдёт в неделю 8.' },
+    { phase: 'Сушка 2', rir: '2', load: 'Вернись к весам недели 6', tag: null, main: 3, iso: 2, abs: 3, food: CUT, steps: '8 000–10 000 в день',
+      note: 'Обратно к порциям сушки. После перерыва будет легче, чем в неделю 6.' },
+    { phase: 'Сушка 2', rir: '1–2', load: 'Держи веса; +1 шаг только когда все подходы до верха', tag: null, main: 3, iso: 2, abs: 3, food: CUT, steps: '8 000–10 000 в день',
+      note: 'Тот же вес на те же повторы = мышцы на месте.' },
+    { phase: 'Сушка 2', rir: '1–2', load: 'Держи веса', tag: null, main: 3, iso: 2, abs: 3, food: CUT, steps: '9 000–11 000 в день',
+      note: 'Проверка: около 89–90 кг, талия на 5–6 см меньше, чем в неделю 1.' },
+    { phase: 'Сушка 2', rir: '1–2', load: 'Держи веса', tag: null, main: 3, iso: 2, abs: 3, food: CUT, steps: '9 000–11 000 в день',
+      note: 'Последняя неделя сушки. Если есть стоп-сигнал (вкладка «Правила») — заканчивай сушку сейчас.' },
+    { phase: 'Замеры', brk: true, rir: '2', load: 'Те же веса, обычные подходы', tag: null, main: 3, iso: 2, abs: 3, food: MAINT, steps: '8 000–10 000 в день',
+      note: 'С понедельника еда на поддержке. В конце недели: вес (среднее), талия, фото, InBody если есть. Потом — следующий план.' }
+  ];
+
+  function $(s, el) { return (el || document).querySelector(s); }
+  function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var store = {
+    get: function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* blocked storage: page still works */ } }
+  };
+  var todayIdx = (new Date().getDay() + 6) % 7;
+  var saved = store.get('sushka95.ui') || {};
+  var TABS = ['program', 'food', 'supplements', 'rules'];
+  var ui = {
+    week: saved.week >= 1 && saved.week <= 12 ? saved.week : 1,
+    tab: TABS.indexOf(saved.tab) !== -1 ? saved.tab : 'program',
+    dayIdx: null
+  };
+  function save() { store.set('sushka95.ui', { week: ui.week, tab: ui.tab }); }
+
+  function videoUrl(q) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q); }
+
+  function prescription(x, w) {
+    if (x.type === 'cardio') return x.reps;
+    var sets = x.type === 'main' ? w.main : x.type === 'iso' ? w.iso : w.abs;
+    var t = sets + ' × ' + x.reps;
+    if (x.type !== 'abs') t += ' · RIR ' + w.rir;
+    return t;
+  }
+
+  function stageOf(week) { return week <= 6 ? 0 : week === 7 ? 1 : 2; }
+
+  function setWeek(n) { ui.week = n; save(); renderWeek(); }
+
+  function renderWeek() {
+    var w = WEEKS[ui.week - 1];
+    $('#wkPhase').textContent = w.phase;
+    $('#wkTitle').textContent = 'Неделя ' + ui.week + ' из 12';
+    $('#hdrSub').textContent = 'Неделя ' + ui.week + ' из 12 · ' + w.phase;
+    $('#wkPrev').disabled = ui.week === 1;
+    $('#wkNext').disabled = ui.week === 12;
+    $$('#road div').forEach(function (d) { d.classList.toggle('now', Number(d.dataset.stage) === stageOf(ui.week)); });
+
+    var grid = $('#wkGrid'); grid.textContent = '';
+    WEEKS.forEach(function (wk, i) {
+      var n = i + 1;
+      var b = el('button', wk.brk ? 'brk' : null, String(n)); b.type = 'button'; b.id = 'wk-' + n;
+      b.setAttribute('aria-pressed', n === ui.week ? 'true' : 'false');
+      b.setAttribute('aria-label', 'Неделя ' + n + ' · ' + wk.phase);
+      b.addEventListener('click', function () { setWeek(n); });
+      grid.appendChild(b);
+    });
+
+    var brief = $('#wkBrief'); brief.textContent = '';
+    function add(k, v) { brief.appendChild(el('dt', null, k)); brief.appendChild(el('dd', null, v)); }
+    add('Усилие', 'RIR ' + w.rir);
+    add('Веса', w.load);
+    add('Подходы', w.main + ' на базовое · ' + w.iso + ' на изоляцию');
+    add('Еда', w.food);
+    add('Шаги', w.steps);
+    add('Фокус', w.note);
+    renderDays();
+  }
+
+  function renderDays() {
+    if (ui.dayIdx == null || !PLAN[ui.dayIdx]) {
+      ui.dayIdx = PLAN[todayIdx] ? todayIdx : 0;
+    }
+    var strip = $('#dayStrip'); strip.textContent = '';
+    PLAN.forEach(function (key, i) {
+      var b = el('button'); b.type = 'button'; b.id = 'day-' + i;
+      b.appendChild(el('b', null, WD[i]));
+      b.appendChild(document.createTextNode(key ? SHORT[key] : 'Отдых'));
+      if (i === todayIdx) b.classList.add('today');
+      if (key === 'walk' || key === 'long') b.classList.add('easy');
+      if (!key) b.disabled = true;
+      b.setAttribute('aria-pressed', i === ui.dayIdx ? 'true' : 'false');
+      b.addEventListener('click', function () { ui.dayIdx = i; renderDays(); });
+      strip.appendChild(b);
+    });
+    renderSession();
+  }
+
+  function renderSession() {
+    var w = WEEKS[ui.week - 1];
+    var day = DAYS[PLAN[ui.dayIdx]];
+    $('#dayName').textContent = WD[ui.dayIdx] + ' · ' + day.name;
+    $('#dayLen').textContent = day.min;
+    $('#dayFocus').textContent = day.focus;
+    var box = $('#exercises'); box.textContent = '';
+    day.ex.forEach(function (x, i) {
+      var card = el('div', 'ex');
+      var head = el('div', 'ex-head');
+      head.appendChild(el('h3', null, (day.ex.length > 1 ? (i + 1) + '. ' : '') + x.name));
+      head.appendChild(el('span', 'ex-rx num', prescription(x, w)));
+      card.appendChild(head);
+      var meta = el('div', 'ex-meta');
+      if (w.tag && (x.type === 'main' || x.type === 'iso')) meta.appendChild(el('span', 'tag load num', w.tag));
+      if (x.rest) meta.appendChild(el('span', 'tag rest num', 'Отдых ' + x.rest));
+      if (x.type === 'abs') meta.appendChild(el('span', 'tag', 'пресс'));
+      if (meta.childNodes.length) card.appendChild(meta);
+      card.appendChild(el('p', 'ex-note', x.cue));
+      var h = HOW[x.id];
+      if (h) {
+        var det = el('details', 'how');
+        det.appendChild(el('summary', null, 'Как делать'));
+        var body = el('div', 'body');
+        var ol = el('ol');
+        h.steps.forEach(function (s) { ol.appendChild(el('li', null, s)); });
+        body.appendChild(ol);
+        var av = el('p', 'avoid'); av.textContent = 'Ошибка: ' + h.avoid; body.appendChild(av);
+        var a = el('a', 'video'); a.href = videoUrl(h.q); a.target = '_blank'; a.rel = 'noopener';
+        a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+        a.appendChild(document.createTextNode('Видео на YouTube ↗'));
+        body.appendChild(a);
+        det.appendChild(body);
+        card.appendChild(det);
+      }
+      box.appendChild(card);
+    });
+  }
+
+  function setTab(t) {
+    ui.tab = t; save();
+    TABS.forEach(function (name) {
+      $('#tab-' + name).hidden = name !== t;
+      $('#tabbtn-' + name).setAttribute('aria-selected', name === t ? 'true' : 'false');
+    });
+  }
+
+  $('#wkPrev').addEventListener('click', function () { if (ui.week > 1) setWeek(ui.week - 1); });
+  $('#wkNext').addEventListener('click', function () { if (ui.week < 12) setWeek(ui.week + 1); });
+  $$('nav.tabs button').forEach(function (b) {
+    b.addEventListener('click', function () { setTab(b.dataset.tab); window.scrollTo(0, 0); });
+  });
+
+  setTab(ui.tab);
+  renderWeek();
+})();
+</script>
+<script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('../sw.js').catch(function () { /* no offline mode: the page still works online */ }); }</script>
+</body>
+</html>
