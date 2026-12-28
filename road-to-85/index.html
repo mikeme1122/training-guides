@@ -489,6 +489,7 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
     chinup: { steps: ['Palms toward you, shoulder width.', 'Start from a dead hang, pull the chest to the bar.', 'Lower in 2 s to a full hang.'], avoid: 'Half reps.', q: 'chin up proper form' },
     bw_squat: { steps: ['Feet shoulder width, toes a little out.', 'Sit down in 3 s, heels flat, chest tall.', 'Stand all the way up.'], avoid: 'Heels lifting off the floor.', q: 'bodyweight squat proper form' },
     split_squat: { steps: ['One big step stance, both feet on the floor.', 'Lower the back knee straight down toward the floor.', 'Push up through the front foot.'], avoid: 'Front knee caving in.', q: 'split squat proper form' },
+    dead_bug: { steps: ['Lie on your back, knees over the hips at 90°. Arms up to the ceiling, or hands on the chest if the shoulder hurts.', 'Press the lower back into the floor.', 'Slowly straighten one leg toward the floor, back stays flat. Return, switch legs.'], avoid: 'The lower back lifting off the floor.', q: 'dead bug exercise proper form' },
     plank: { steps: ['Forearms down, elbows under the shoulders.', 'Squeeze the glutes, pull the ribs down.', 'Straight line, breathe normally.'], avoid: 'Hips too high or sagging.', q: 'plank proper form' }
   };
 
@@ -533,6 +534,25 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
       ex('woodchop', 'Cable woodchop', 'abs', '10 / side', 'Sides. Rotate from the hips.'),
       ex('side_plank', 'Side plank', 'abs', '30–45 s / side', 'Sides. Hips high.')
     ] },
+    // Shoulder-safe lower days: no hanging, no cable core, no shoulder pads.
+    lb_s: { name: 'Lower B · shoulder-safe', min: '55 min', focus: 'Legs and core, arms only hold the weight. 5 min bike + 2 light hip thrust sets first.', ex: [
+      ex('hip_thrust', 'Hip thrust', 'main', '8–10', '1 s squeeze at the top. Hands only steady the bar.'),
+      ex('bss', 'Bulgarian split squat', 'main', '8–10 / leg', 'Dumbbells hang at the sides. Shoulder pulls: bodyweight or Smith machine.'),
+      ex('leg_ext', 'Leg extension', 'iso', '12–15', 'Moderate weight, no kick.'),
+      ex('lying_curl', 'Lying leg curl', 'iso', '10–12', 'Hips stay down.'),
+      ex('seated_calf', 'Seated calf raise', 'iso', '12–15', '2 s pause at the bottom.'),
+      ex('rev_crunch', 'Reverse crunch', 'abs', '12–15', 'Lower abs. Arms flat on the floor.'),
+      ex('dead_bug', 'Dead bug', 'abs', '8 / side', 'Hands on the chest if the shoulder hurts.')
+    ] },
+    la_s: { name: 'Lower A · shoulder-safe', min: '60 min', focus: 'Squat day. Holding the bar on the back hurts the shoulder: do hack squat or belt squat instead, same sets, find the weight with RIR 3.', ex: [
+      ex('squat', 'Back squat (or hack squat)', 'squat', '', '3 s down. Any shoulder pain under the bar: hack squat.'),
+      ex('rdl', 'Romanian deadlift', 'main', '8–10', 'Bar hangs from straight arms. Straps if the grip pulls the shoulder.'),
+      ex('leg_press', 'Leg press', 'main', '10–12', 'No lock-out slam.'),
+      ex('seated_curl', 'Seated leg curl', 'iso', '10–12', '2 s on the way back.'),
+      ex('seated_calf', 'Seated calf raise', 'iso', '12–15', 'In place of standing calf: no pads on the shoulders.'),
+      ex('rev_crunch', 'Reverse crunch', 'abs', '12–15', 'Lower abs. Arms flat on the floor.'),
+      ex('dead_bug', 'Dead bug', 'abs', '8 / side', 'Hands on the chest if the shoulder hurts.')
+    ] },
     r1: { name: 'Restart 1', min: '45 min', focus: 'Run + bodyweight. Every set ends 3 reps before failure.', ex: [
       ex('run', 'Easy run', 'cardio', '20 min', 'Conversation pace.'),
       ex('pushup', 'Push-ups', 'bw', '8–12', 'Body straight.'),
@@ -564,8 +584,10 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
   var PLAN_GYM = ['ua', 'la', null, 'ub', 'lb', null, null];
   // Week 2 (21–27 Dec): Upper A was done early, on Sun 20 Dec, so Mon is rest.
   var PLAN_W2 = [null, 'la', null, 'ub', 'lb', null, null];
+  // Week 3 (28 Dec–3 Jan): last session was Wed 23 Dec, the rest of week 2 was skipped. Legs first while the shoulder settles.
+  var PLAN_W3 = ['lb_s', null, 'la_s', 'ua', null, 'ub', null];
   var WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  var SHORT = { ua: 'Upper A', la: 'Lower A', ub: 'Upper B', lb: 'Lower B', r1: 'Body', r2: 'Body', r3: 'Body', walk: 'Walk' };
+  var SHORT = { ua: 'Upper A', la: 'Lower A', ub: 'Upper B', lb: 'Lower B', lb_s: 'Lower B', la_s: 'Lower A', r1: 'Body', r2: 'Body', r3: 'Body', walk: 'Walk' };
 
   // ---------- 12 weeks ----------
   var WEEKS = [
@@ -575,8 +597,14 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
       days: 'This week: Upper A is done (Sun 20 Dec). 3 gym days left: Tue, Thu, Fri. Mon, Wed, Sat and Sun are rest. From week 3: Mon, Tue, Thu, Fri.',
       rest: { 0: 'Rest day. You did Upper A on Sun, so the body recovers today. A short walk is fine. If your legs still hurt a lot on Tue, do Lower A on Wed instead and keep Thu and Fri.' },
       note: 'First gym week. Learn the order of lifts. Leave every session feeling you could do more. Soreness is normal.' },
-    { phase: 'Rebuild', plan: PLAN_GYM, rir: '2–3', load: '~70 % of your old weights', squat: '65 kg', sq: '3 × 8', main: 3, iso: 2, abs: 3,
-      note: 'Weights still feel light. Good. Do not jump ahead.' },
+    { phase: 'Rebuild', plan: PLAN_W3, rir: '2–3', load: '~70 % of your old weights', squat: '65 kg', sq: '3 × 8', main: 3, iso: 2, abs: 3,
+      days: 'This week: legs first, the shoulder rests. Mon Lower B, Wed Lower A, Thu Upper A, Sat Upper B. Tue, Fri (1 Jan) and Sun are rest. From week 4: Mon, Tue, Thu, Fri again.',
+      rest: { 1: 'Rest day after Lower B. A walk is fine. Sore legs are normal after 4 days off.', 4: 'Rest day, 1 Jan. Walk, eat the full day of food.', 6: 'Rest day. Week 4 starts tomorrow with Upper A.' },
+      focus: {
+        3: 'Shoulder check first: arm circles and 2 light sets of each press. Pain over 2/10 or a sharp pinch: skip the presses, lateral raise and fly; do pull-ups (or pulldown), row, arms and abs. Hanging hurts: reverse crunch in place of hanging leg raise.',
+        5: 'Same shoulder check as Thu. Pain-free: the full session. Over 2/10: skip the presses and lateral raise; do the rows, pulldown, arms and abs.'
+      },
+      note: 'You lost 2 sessions, not fitness: keep the week 3 weights. Mon and Wed shoulder-safe: no hanging, no cable core. The shoulder pain should fade; if it gets worse, or the arm feels weak or numb, see a doctor.' },
     { phase: 'Rebuild', plan: PLAN_GYM, rir: '2', load: '~80 % of your old weights', squat: '70 kg', sq: '3 × 8', main: 3, iso: 2, abs: 3,
       note: 'Strength comes back fast now. Keep the 3 s down on squats.' },
     { phase: 'Rebuild', plan: PLAN_GYM, rir: '2', load: '~90 % of your old weights', squat: '75 kg', sq: '3 × 8', main: 3, iso: 2, abs: 3,
@@ -771,7 +799,7 @@ button.kg{border-bottom:1px dashed var(--accent);padding-bottom:2px}
     var day = DAYS[key];
     $('#dayName').textContent = WD[ui.dayIdx] + ' · ' + day.name;
     $('#dayLen').textContent = day.min;
-    $('#dayFocus').textContent = day.focus;
+    $('#dayFocus').textContent = (w.focus && w.focus[ui.dayIdx]) || day.focus;
     day.ex.forEach(function (x, i) {
       if (x.type === 'abs' && !w.abs) return;
       var card = el('div', 'ex');
