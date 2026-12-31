@@ -1,5 +1,5 @@
 // Offline support: network first so updates show at once, cached copy when there is no signal.
-const CACHE = 'guides-v6';
+const CACHE = 'guides-v7';
 const CORE = ['./', './meals.js', './road-to-85/', './lean-and-strong/', './shop-and-prep/', './sushka-95/', './road-to-85/manifest.webmanifest', './lean-and-strong/manifest.webmanifest', './road-to-85/icon-192.png', './lean-and-strong/icon-192.png', './sushka-95/manifest.webmanifest', './sushka-95/icon-192.png'];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 

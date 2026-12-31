@@ -209,6 +209,7 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
       <button type="button" id="style-split" data-style="split">Sat upper · Sun legs</button>
     </div>
     <p class="small muted" id="styleNote"></p>
+    <p class="note" id="weekChangeNote" hidden></p>
     <div class="days" id="dayStrip"></div>
     <div class="row between">
       <h2 id="dayName">Session</h2>
@@ -503,12 +504,17 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
     face_pull: { steps: ['Rope on a high pulley, at face height.', 'Pull the rope toward the eyes, hands apart, elbows high.', 'Squeeze the back of the shoulders 1 s, return slowly.'], avoid: 'Leaning back and pulling with the lower back.', q: 'face pull proper form' },
     dead_bug: { steps: ['Lie on your back, arms up to the ceiling, knees over the hips at 90°.', 'Press the lower back into the floor.', 'Lower the opposite arm and leg slowly toward the floor, back stays flat. Return, switch sides.'], avoid: 'The lower back lifting off the floor.', q: 'dead bug exercise proper form' },
     z2: { steps: ['Brisk walk outdoors: you breathe harder but can still speak full sentences. A stroller or the kid on a bike is fine.', 'Or a bike or cross-trainer at home or at the gym.', 'Treadmill: 8–12 % incline at 4.5–5.5 km/h, hands off the rails.'], avoid: 'Turning it into a hard session: it eats the recovery your legs need.', q: 'zone 2 cardio incline walk explained' },
+    easy_bike: { steps: ['Bike or cross-trainer, low resistance.', 'Easy pace: you breathe a little faster but can talk.', 'Last 2 min: roll the shoulders slowly back 10 times.'], avoid: 'Starting hard: today is only a warm-up for the body after the break.', q: 'easy warm up stationary bike before strength training' },
+    leg_press: { steps: ['Sit with the whole back and head on the pad, feet hip width in the middle of the plate.', 'Unlock and lower in 2–3 s until the knees are at about 90°.', 'Push through the whole foot; stop just before the knees lock.'], avoid: 'Lowering so deep that the lower back lifts off the pad.', q: 'leg press proper form' },
+    glute_bridge: { steps: ['Lie on your back, knees bent, feet flat and hip width, arms on the floor.', 'Press the lower back down, then drive the hips up through the heels.', 'Squeeze the glutes 1 s at the top, lower slowly.'], avoid: 'Arching the lower back at the top instead of squeezing the glutes.', q: 'glute bridge proper form' },
+    open_book: { steps: ['Lie on your side, knees bent at 90°, arms straight out in front, hands together.', 'Keep the knees together and lift the top arm over to the other side, eyes follow the hand.', 'Breathe out, hold 2–3 s, bring it back. Do all reps, then the other side.'], avoid: 'Forcing the range: go only as far as the shoulder blade is comfortable.', q: 'open book thoracic rotation stretch' },
     long_walk: { steps: ['60–90 min at a steady walk, outdoors if you can. A hike or an easy bike ride also counts.', 'Then sauna if you have it: 15–20 min, 1–2 rounds.', 'Drink 0.5–1 L water after.'], avoid: 'Skipping it because it is "only a walk": walks do a big part of the fat loss.', q: 'walking for fat loss benefits' }
   };
 
   // ---------- sessions ----------
   // type: main | iso | abs | cardio
-  function ex(id, name, type, reps, cue) { return { id: id, name: name, type: type, reps: reps, cue: cue }; }
+  // rx: a fixed prescription that ignores the week's sets and effort
+  function ex(id, name, type, reps, cue, rx) { return { id: id, name: name, type: type, reps: reps, cue: cue, rx: rx }; }
   var DAYS = {
     fa: { name: 'Gym A · full body', min: '55–65 min', focus: 'Full body. 5 min bike + 2 light squat sets before the first work set.', ex: [
       ex('squat', 'Back squat', 'main', '6–8', 'New to the barbell: goblet squat.'),
@@ -549,6 +555,15 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
       ex('seated_curl', 'Seated leg curl', 'iso', '10–12', '2 s on the way back.'),
       ex('pallof', 'Pallof press', 'abs', '10 / side', 'Waist and sides. Hips do not turn.')
     ] },
+    back: { name: 'Restart · light full body', min: '35–45 min', focus: 'First session after 2 months off, and the right shoulder blade aches. Very light: 2 sets, stop with 4 reps still in the tank. No pressing and nothing overhead today. If an exercise pulls or pinches under the shoulder blade, skip it. Sore legs for 2–3 days after a break are normal.', ex: [
+      ex('easy_bike', 'Bike or cross-trainer', 'cardio', '8–10 min', 'Easy warm-up, you can talk.'),
+      ex('leg_press', 'Leg press', 'main', '12', 'Start light; every rep should feel easy.', '2 × 12 · RIR 4'),
+      ex('glute_bridge', 'Glute bridge', 'main', '12–15', 'Bodyweight. A light dumbbell on the hips only if it is easy.', '2 × 12–15'),
+      ex('seated_curl', 'Seated leg curl', 'iso', '12', 'Light, 2 s on the way back.', '2 × 12 · RIR 4'),
+      ex('cable_row', 'Seated cable row, light', 'main', '12–15', 'Only if pain-free. Gentle squeeze of the shoulder blades, no heavy pull.', '2 × 12–15 · RIR 4'),
+      ex('dead_bug', 'Dead bug', 'abs', '6 / side', 'No weights. Lower back flat on the floor.', '2 × 6 / side'),
+      ex('open_book', 'Open book stretch', 'mob', '8 / side', 'Slow. Good for the upper back; stop before it hurts.', '1 × 8 / side')
+    ] },
     z2: { name: 'Brisk walk', min: '40–60 min', focus: 'Outdoors; the kid can come along. Easy pace: you can talk the whole time.', ex: [
       ex('z2', 'Brisk walk, bike or cross-trainer', 'cardio', '40–60 min', 'Heart rate roughly 120–140.')
     ] },
@@ -562,12 +577,17 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
     full: [null, 'z2', 'fa', null, 'active', 'fb2', 'fc2'],
     split: [null, 'z2', 'fa', null, 'active', 'fb', 'fc']
   };
+  // One-off changes to a calendar week (dates are local, Mon..Sun indexes)
+  var WEEK_CHANGES = [
+    { from: '2026-12-28', to: '2027-01-03', days: { 2: null, 3: 'back' },
+      note: 'This week: back after a 2-month break. Wed is rest, Thu 31 Dec is a light restart session. Sat and Sun as planned, at Week 1 effort. If the right shoulder blade still aches, skip presses, lateral raises and the shoulder press.' }
+  ];
   var STYLE_NOTE = {
     full: 'Full body every session, with different leg work each day. If a weekend session gets skipped, every muscle still got trained that week.',
     split: 'Sat upper body, Sun legs. The best recovery when you make all 3 days.'
   };
   var WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  var SHORT = { fa: 'Gym A', fb: 'Upper', fc: 'Legs', fb2: 'Gym B', fc2: 'Gym C', z2: 'Walk', active: 'Long walk' };
+  var SHORT = { back: 'Restart', fa: 'Gym A', fb: 'Upper', fc: 'Legs', fb2: 'Gym B', fc2: 'Gym C', z2: 'Walk', active: 'Long walk' };
   var CUT = 'Cut · ~2,000 kcal · hand portions';
   var MAINT = 'Break · ~2,400 kcal · +2 cupped hands carbs, +1 thumb fat';
 
@@ -611,11 +631,19 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
 
   var saved = store.get('ls73.ui') || {};
   var ui = { week: saved.week >= 1 && saved.week <= 12 ? saved.week : 1, dayIdx: null, style: saved.style === 'split' ? 'split' : 'full' };
-  function plan() { return PLANS[ui.style]; }
+  function isoDate(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  var todayIso = isoDate(new Date());
+  var weekChange = WEEK_CHANGES.find(function (c) { return todayIso >= c.from && todayIso <= c.to; });
+  function plan() {
+    var p = PLANS[ui.style].slice();
+    if (weekChange) Object.keys(weekChange.days).forEach(function (i) { p[i] = weekChange.days[i]; });
+    return p;
+  }
 
   function videoUrl(q) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q); }
 
   function prescription(x, w) {
+    if (x.rx) return x.rx;
     if (x.type === 'cardio') return x.reps;
     var sets = x.type === 'main' ? w.main : x.type === 'iso' ? w.iso : w.abs;
     var t = sets + ' × ' + x.reps;
@@ -689,7 +717,7 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
       head.appendChild(el('span', 'ex-rx num', prescription(x, w)));
       card.appendChild(head);
       var meta = el('div', 'ex-meta');
-      if (w.tag && (x.type === 'main' || x.type === 'iso')) meta.appendChild(el('span', 'tag load num', w.tag));
+      if (w.tag && !x.rx && (x.type === 'main' || x.type === 'iso')) meta.appendChild(el('span', 'tag load num', w.tag));
       if (x.type === 'abs') meta.appendChild(el('span', 'tag', 'core'));
       meta.appendChild(el('span', 'ex-note', x.cue));
       card.appendChild(meta);
@@ -745,6 +773,7 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
   }
   $$('nav.tabs button').forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.tab); }); });
 
+  if (weekChange) { $('#weekChangeNote').textContent = weekChange.note; $('#weekChangeNote').hidden = false; }
   renderStyle();
   renderWeek();
   showTab((location.hash || '').replace('#', '') || 'program');
